@@ -42,6 +42,7 @@
   root.addEventListener('click', function (e) {
     var btn = e.target.closest('.done-btn');
     if (!btn) return;
+    unlockAudio(); // must happen inside the tap, see beep()
     var row = btn.closest('.set-row');
     var block = btn.closest('.exercise');
     var setId = row.dataset.setId;
@@ -166,27 +167,46 @@
     timeEl.textContent = 'Go!';
     bar.classList.add('ring-2', 'ring-accent');
     beep();
-    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]); // Android only; iOS Safari has no vibration API
     setTimeout(function () { if (!tick) stop(); }, 4000);
   }
 
-  function beep() {
+  // iPhones only allow sound from an AudioContext that was started during a tap.
+  // So we create (or resume) it when ✓ is tapped, and reuse it when the timer ends.
+  var audioCtx = null;
+  function unlockAudio() {
     try {
       var Ctx = window.AudioContext || window.webkitAudioContext;
-      var ctx = new Ctx();
-      var osc = ctx.createOscillator();
-      var gain = ctx.createGain();
-      osc.frequency.value = 880;
-      gain.gain.setValueAtTime(0.2, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(); osc.stop(ctx.currentTime + 0.4);
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var silent = audioCtx.createBuffer(1, 1, 22050); // play one silent sample to fully unlock it
+      var src = audioCtx.createBufferSource();
+      src.buffer = silent; src.connect(audioCtx.destination); src.start(0);
+    } catch (e) { /* no audio available */ }
+  }
+
+  function beep() {
+    if (!audioCtx) return;
+    try {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      [0, 0.35, 0.7].forEach(function (offset) { // three short beeps
+        var t = audioCtx.currentTime + offset;
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.5, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(t); osc.stop(t + 0.25);
+      });
     } catch (e) { /* no audio available */ }
   }
 
   document.getElementById('rest-minus').addEventListener('click', function () {
     endAt = Math.max(Date.now(), endAt - 15000); save(endAt); render();
   });
+  bar.addEventListener('click', unlockAudio);
   document.getElementById('rest-plus').addEventListener('click', function () {
     endAt += 15000; save(endAt); render();
   });
