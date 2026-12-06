@@ -46,6 +46,12 @@ public class Exercise {
     @Column(name = "image_url")
     private String imageUrl;
 
+    /** False for exercises hidden by LibraryCurationService (low quality, cardio or duplicate). */
+    private boolean listed = true;
+
+    @Column(name = "duplicate_of_id")
+    private Long duplicateOfId;
+
     @Column(name = "last_synced_at", nullable = false)
     private Instant lastSyncedAt = Instant.now();
 
@@ -95,6 +101,8 @@ public class Exercise {
     public String getDescriptionHtml() { return descriptionHtml; }
     public ExerciseCategory getCategory() { return category; }
     public String getImageUrl() { return imageUrl; }
+    public boolean isListed() { return listed; }
+    public Long getDuplicateOfId() { return duplicateOfId; }
     public Instant getLastSyncedAt() { return lastSyncedAt; }
     public List<MuscleLink> getMuscles() { return muscles; }
     public Set<Equipment> getEquipment() { return equipment; }

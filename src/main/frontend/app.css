@@ -1,5 +1,5 @@
 /*
- * RepUp design tokens and Tailwind entry point.
+ * RepUp design tokens (palette: Galactic Blue #04183B, True Blue #2C92E5, Magenta Pink #ED1F9E) and Tailwind entry point.
  * Build: npm run build:css  ->  src/main/resources/static/css/app.css
  *
  * Colours are defined once here as CSS variables. :root holds the light theme,
@@ -26,28 +26,36 @@
 
 :root {
   color-scheme: light;
-  --bg: #FAF8F6;
+  --bg: #F4F7FB;
   --surface: #FFFFFF;
-  --border: #E7E2DD;
-  --text: #1C1917;
-  --muted: #57534E;
-  --accent: #5C3A21;
-  --accent-hover: #4A2E1A;
-  --accent-soft: #F3EBE3;
+  --border: #DCE4EF;
+  --text: #04183B;          /* Galactic Blue */
+  --muted: #4A5A75;
+  --accent: #1A6FC0;        /* True Blue (#2C92E5) darkened so text and white-on-blue pass WCAG AA */
+  --accent-hover: #155DA3;
+  --accent-soft: #E6F1FC;
   --on-accent: #FFFFFF;
+  --highlight: #D0198B;     /* Magenta Pink (#ED1F9E) darkened for AA; main calls to action */
+  --highlight-hover: #B0137A;
+  --on-highlight: #FFFFFF;
+  --navy: #04183B;
 }
 
 .dark {
   color-scheme: dark;
-  --bg: #0E0C0B;
-  --surface: #1A1715;
-  --border: #2E2925;
-  --text: #F5F5F4;
-  --muted: #A8A29E;
-  --accent: #C8996B;
-  --accent-hover: #D9AE82;
-  --accent-soft: #2A1F17;
-  --on-accent: #1A120B;
+  --bg: #020E24;
+  --surface: #071A3A;
+  --border: #163566;
+  --text: #F1F5FB;
+  --muted: #A9B8D3;
+  --accent: #4BA6EE;
+  --accent-hover: #6DB8F2;
+  --accent-soft: #0D2B5A;
+  --on-accent: #04183B;
+  --highlight: #F45DB8;
+  --highlight-hover: #F77CC6;
+  --on-highlight: #04183B;
+  --navy: #020A1B;
 }
 
 @theme inline {
@@ -62,6 +70,10 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
   --color-on-accent: var(--on-accent);
+  --color-highlight: var(--highlight);
+  --color-highlight-hover: var(--highlight-hover);
+  --color-on-highlight: var(--on-highlight);
+  --color-navy: var(--navy);
 }
 
 @layer base {
@@ -82,6 +94,10 @@
 @layer components {
   .btn-primary {
     @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-accent px-5 font-semibold text-on-accent no-underline hover:bg-accent-hover hover:no-underline;
+  }
+  /* The one most important action on a page (pink accent). */
+  .btn-highlight {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-highlight px-5 font-semibold text-on-highlight no-underline hover:bg-highlight-hover hover:no-underline;
   }
   .btn-secondary {
     @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-border bg-surface px-5 font-semibold text-text no-underline hover:bg-accent-soft hover:no-underline;
@@ -127,16 +143,16 @@
  * the colours are never the only signal (legend text, tooltips and a data table carry the same info).
  */
 :root {
-  --mm-body: #EDE6DF;
-  --mm-none: #D6CEC6;
-  --mm-low: #2563EB;
+  --mm-body: #E3EAF4;
+  --mm-none: #C3D0E3;
+  --mm-low: #0EA5E9;
   --mm-good: #16A34A;
   --mm-high: #DC2626;
 }
 .dark {
-  --mm-body: #2A2420;
-  --mm-none: #3D3530;
-  --mm-low: #60A5FA;
+  --mm-body: #142B57;
+  --mm-none: #24407A;
+  --mm-low: #7DD3FC;
   --mm-good: #4ADE80;
   --mm-high: #F87171;
 }
@@ -153,3 +169,41 @@
 @media (prefers-reduced-motion: reduce) {
   .musclemap g { transition: none !important; }
 }
+.mm-swatch-primary { background: var(--accent); }
+.mm-swatch-secondary { background: var(--accent); opacity: 0.45; }
+
+/* ---------- Landing page (index.html + js/landing.js) ---------- */
+/* Soft blue and pink light behind the hero, like motion blur; it drifts slowly. */
+.hero-glow {
+  position: absolute; inset: -20%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40% 35% at 20% 30%, rgb(44 146 229 / 0.55), transparent 70%),
+    radial-gradient(30% 30% at 80% 70%, rgb(237 31 158 / 0.45), transparent 70%),
+    radial-gradient(35% 30% at 65% 15%, rgb(44 146 229 / 0.35), transparent 70%);
+  filter: blur(40px);
+  animation: glow-drift 18s ease-in-out infinite alternate;
+}
+@keyframes glow-drift {
+  from { transform: translate3d(-3%, -2%, 0) scale(1); }
+  to   { transform: translate3d(3%, 2%, 0) scale(1.08); }
+}
+.hero-gradient-text {
+  background: linear-gradient(90deg, #4BA6EE, #F45DB8);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+/* The demo heatmap always sits on the navy hero, so it uses the dark-mode colours. */
+.dark-diagram {
+  --mm-body: #1B3263; --mm-none: #2A4580; --mm-low: #7DD3FC; --mm-good: #4ADE80; --mm-high: #F87171; --bg: #0A2050;
+}
+.hero .mm-swatch.mm-low { background: #7DD3FC; }
+.hero .mm-swatch.mm-good { background: #4ADE80; }
+.hero .mm-swatch.mm-high { background: #F87171; }
+.hero-card { box-shadow: 0 30px 80px -30px rgb(237 31 158 / 0.35); }
+/* Sections fade in as they scroll into view (only when JS runs and motion is allowed). */
+.js-reveal .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.js-reveal .reveal.is-visible { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-glow { animation: none; }
+  .js-reveal .reveal { opacity: 1; transform: none; transition: none; }
+}
+.dark-diagram .mm-caption { fill: #A9B8D3; }

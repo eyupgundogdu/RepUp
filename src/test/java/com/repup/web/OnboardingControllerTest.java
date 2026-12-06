@@ -51,6 +51,7 @@ class OnboardingControllerTest {
     @MockitoBean private UserService userService;
     @MockitoBean private ProgramService programService;
     @MockitoBean private com.repup.service.MuscleMapService muscleMaps;
+    @MockitoBean private com.repup.service.CustomProgramService customPrograms;
     @Autowired private MockMvc mockMvc;
 
     private AppUser sam;

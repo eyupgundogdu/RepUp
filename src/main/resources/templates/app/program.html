@@ -4,6 +4,11 @@
 <body>
 <main class="mx-auto max-w-5xl px-4 py-10">
     <nav th:replace="~{app/nav :: nav('program')}"></nav>
+    <div th:if="${param.switched}" class="alert mb-6" role="status">You switched to your own programme. The old one is archived and your history is kept.</div>
+    <div th:if="${draftId}" class="alert mb-6 flex flex-wrap items-center justify-between gap-2" role="status">
+        <span>You have an unfinished programme of your own.</span>
+        <a th:href="@{/app/program/{id}/edit(id=${draftId})}">Continue editing</a>
+    </div>
     <div th:if="${param.created}" class="alert mb-6" role="status">Your new programme is ready. Train the days in order, with at least one rest day between hard sessions.</div>
 
     <div class="flex flex-wrap items-end justify-between gap-4">
@@ -16,7 +21,11 @@
                 <span th:text="${program.equipment}">Full gym</span>
             </p>
         </div>
-        <a th:href="@{/app/onboarding}" class="btn-secondary">Change programme</a>
+        <div class="flex flex-wrap gap-2">
+            <a th:href="@{/app/program/{id}/edit(id=${program.id})}" class="btn-secondary">Edit</a>
+            <form th:action="@{/app/program/custom}" method="post"><button type="submit" class="btn-secondary">Build my own</button></form>
+            <a th:href="@{/app/onboarding}" class="btn-secondary">New generated plan</a>
+        </div>
     </div>
 
     <div th:if="${plannedMap}" class="mt-8" th:insert="~{fragments/musclemap :: heatmap(${plannedMap}, 'Weekly muscle balance', 'How many sets each muscle gets per week if you train every day of this programme once.')}"></div>

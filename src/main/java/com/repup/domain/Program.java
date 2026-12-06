@@ -74,6 +74,39 @@ public class Program {
         return day;
     }
 
+    /** A user-built programme starts as a draft (not active) until the user switches to it. */
+    public static Program customDraft(AppUser user, Goal goal, Level level) {
+        Program p = new Program(user, "My programme", "CUSTOM", goal, level, 1);
+        p.active = false;
+        p.addDay(1, "Day 1");
+        return p;
+    }
+
+    public boolean isDraft() { return !active && archivedAt == null; }
+
+    public void rename(String name) { this.name = name; }
+
+    public void activate() {
+        this.active = true;
+        this.archivedAt = null;
+    }
+
+    /** Adds a day at the end. day_index only has to be unique and ordered, so gaps after a delete are fine. */
+    public ProgramDay addDayAtEnd(String name) {
+        int next = days.stream().mapToInt(ProgramDay::getDayIndex).max().orElse(0) + 1;
+        ProgramDay day = addDay(next, name);
+        daysPerWeek = (short) days.size();
+        return day;
+    }
+
+    public void removeDay(ProgramDay day) {
+        if (days.size() <= 1) {
+            throw new IllegalStateException("A programme needs at least one day");
+        }
+        days.remove(day);
+        daysPerWeek = (short) days.size();
+    }
+
     public void archive() {
         this.active = false;
         this.archivedAt = Instant.now();

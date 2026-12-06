@@ -45,15 +45,38 @@ public class ExerciseService {
     }
 
     public Optional<ExerciseDetail> findDetail(String slug) {
-        return exercises.findBySlug(slug).map(e -> {
+        return exercises.findBySlug(slug).filter(Exercise::isListed).map(e -> {
             List<Long> primaryIds = e.getPrimaryMuscles().stream().map(Muscle::getId).toList();
             List<ExerciseCard> similar = primaryIds.isEmpty() ? List.of()
                     : exercises.findSimilar(primaryIds, e.getId(), PageRequest.of(0, 4)).stream()
                     .map(ExerciseService::toCard).toList();
             return new ExerciseDetail(e.getSlug(), e.getName(), e.getDescriptionHtml(), e.getImageUrl(),
                     categoryName(e), names(e.getPrimaryMuscles()), names(e.getSecondaryMuscles()),
-                    e.getEquipment().stream().map(eq -> eq.getName()).sorted().toList(), similar);
+                    e.getEquipment().stream().map(eq -> eq.getName()).sorted().toList(), similar, muscleMap(e));
         });
+    }
+
+    /** A hidden duplicate's old address points to the copy we kept (permanent redirect, keeps SEO value). */
+    public Optional<String> redirectSlug(String slug) {
+        return exercises.findBySlug(slug).filter(e -> !e.isListed() && e.getDuplicateOfId() != null)
+                .flatMap(e -> exercises.findById(e.getDuplicateOfId())).filter(Exercise::isListed).map(Exercise::getSlug);
+    }
+
+    public long listedCount() {
+        return exercises.countByListedTrue();
+    }
+
+    /** Body diagram with the exercise's wger muscles mapped onto our 13 groups; null without muscle data. */
+    private static com.repup.dto.MuscleMapView muscleMap(Exercise e) {
+        List<com.repup.domain.MuscleGroup> primary = groups(e.getPrimaryMuscles());
+        if (primary.isEmpty()) return null;
+        List<com.repup.domain.MuscleGroup> secondary = groups(e.getSecondaryMuscles());
+        return com.repup.service.MuscleLoad.highlight(primary, secondary);
+    }
+
+    private static List<com.repup.domain.MuscleGroup> groups(List<Muscle> muscles) {
+        return muscles.stream().map(m -> com.repup.domain.MuscleGroup.fromWgerId(m.getWgerId()))
+                .flatMap(Optional::stream).distinct().toList();
     }
 
     /** Muscles for the filter; several wger muscles can share an everyday name, so slugs are de-duplicated. */
@@ -70,7 +93,8 @@ public class ExerciseService {
     }
 
     private static ExerciseCard toCard(Exercise e) {
-        return new ExerciseCard(e.getSlug(), e.getName(), e.getImageUrl(), categoryName(e), names(e.getPrimaryMuscles()));
+        return new ExerciseCard(e.getSlug(), e.getName(), e.getImageUrl(), categoryName(e), names(e.getPrimaryMuscles()),
+                e.getImageUrl() == null ? muscleMap(e) : null);
     }
 
     private static String categoryName(Exercise e) {

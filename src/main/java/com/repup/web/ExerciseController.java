@@ -58,7 +58,14 @@ public class ExerciseController {
     }
 
     @GetMapping("/exercises/{slug}")
-    public String detail(@PathVariable String slug, Authentication authentication, Model model) {
+    public String detail(@PathVariable String slug, Authentication authentication, Model model,
+                         jakarta.servlet.http.HttpServletRequest request) {
+        java.util.Optional<String> moved = exerciseService.redirectSlug(slug);
+        if (moved.isPresent()) {
+            // A duplicate hidden by the library clean-up: 301 tells search engines the page moved for good.
+            request.setAttribute(org.springframework.web.servlet.View.RESPONSE_STATUS_ATTRIBUTE, HttpStatus.MOVED_PERMANENTLY);
+            return "redirect:/exercises/" + moved.get();
+        }
         ExerciseDetail exercise = exerciseService.findDetail(slug)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         model.addAttribute("exercise", exercise);

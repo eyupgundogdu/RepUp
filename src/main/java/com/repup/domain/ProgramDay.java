@@ -47,8 +47,13 @@ public class ProgramDay {
     }
 
     public void addExercise(TrainingExercise exercise, int sets, int repMin, int repMax, int restSeconds) {
-        exercises.add(new ProgramExercise(this, exercise, exercises.size() + 1, sets, repMin, repMax, restSeconds));
+        int next = exercises.stream().mapToInt(ProgramExercise::getPosition).max().orElse(0) + 1;
+        exercises.add(new ProgramExercise(this, exercise, next, sets, repMin, repMax, restSeconds));
     }
+
+    public void removeExercise(ProgramExercise exercise) { exercises.remove(exercise); }
+
+    public void rename(String name) { this.name = name; }
 
     public Long getId() { return id; }
     public Program getProgram() { return program; }

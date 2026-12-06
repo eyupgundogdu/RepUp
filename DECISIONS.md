@@ -202,3 +202,39 @@ Every significant technical choice, with its reasoning. This file is the main so
 - Alternatives considered: illustrations, PNG screenshots, a live demo account.
 - Why: real screens show the product honestly (FR-1); WebP keeps the page light for Lighthouse; fixed dimensions avoid layout shift (CLS).
 - Trade-offs: screenshots must be retaken if the UI changes.
+
+## Weekly muscle heatmap on a body diagram
+- Decision: show a front/back body diagram where 13 muscle groups are coloured by weekly sets: under 10 low (light blue), 10–20 good (green), over 20 very high (red). A set counts 1 for each primary muscle and 0.5 for each secondary muscle. The SVG is our own simple drawing; the counting is pure Java (`MuscleLoad`, unit-tested).
+- Alternatives considered: a table of sets per muscle only; a 3D model (three.js); a third-party body-map library or image.
+- Why: the owner wanted a feature that makes RepUp different from other loggers. Volume per muscle is the number lifters actually plan by; the 10–20 sets range follows Schoenfeld, Ogborn & Krieger (2017, meta-analysis on weekly volume and hypertrophy). An inline SVG is server-rendered, tiny, themable with CSS variables, needs no new dependency or CDN (our CSP stays strict) and works without JavaScript; 3D would add a large library for little extra information.
+- Trade-offs: the drawing is stylised, not anatomical; muscle groups are coarse (no forearms, front/rear delts merged); the thresholds are a guideline, not individual advice. Colour is never the only signal (legend, tooltips, data table) for colour-blind users.
+
+## Own muscle data for the catalogue instead of wger's
+- Decision: V7 adds `primary_muscles`/`secondary_muscles` to our 71-exercise `training_exercise` catalogue (16 popular exercises added). wger muscle ids are mapped onto the same 13 groups for library pages.
+- Alternatives considered: read muscles only through the link to the wger exercise.
+- Why: the link to wger is by name and can be missing, and wger's muscle data is community-entered and uneven; the heatmap must be right for every programme. No lower-back muscle exists in wger, but deadlifts need it.
+- Trade-offs: two sources of muscle data (ours for training, wger's for the public library).
+
+## Custom programmes as drafts in the same tables
+- Decision: "Build my own" stores a normal `program` row with `split_type = CUSTOM` and `active = false` (a draft) and reuses `program_day`/`program_exercise`. "Use this programme" archives the old active programme exactly like onboarding does. The editor uses plain HTML forms with POST-redirect-GET; the server redraws the heatmap after each change.
+- Alternatives considered: a separate table for user programmes; a JavaScript drag-and-drop editor with a JSON API.
+- Why: one data model means workouts, progression, history and the heatmap work for custom programmes without extra code; forms work without JavaScript, keep CSRF protection automatic and are easy to explain.
+- Trade-offs: every edit reloads the page; exercises can't be reordered yet; exercises come from our catalogue (71), not the whole wger library, because progression needs our load increments and muscle data.
+
+## Library curation instead of showing all 979 wger exercises
+- Decision: after every sync `LibraryCurationService` marks exercises as listed only if they have muscle data and an image or a description of 80+ characters, are not cardio, and are the best copy among names that normalise to the same text ("Alternating Biceps Curls" = "alternating bicep curl"). Hidden duplicates 301-redirect to the kept copy. Nothing is deleted.
+- Alternatives considered: show everything; delete rows; rank by popularity.
+- Why: wger has no popularity or usage data, so "least used" cannot be measured; quality rules are explainable and testable. Thin and duplicate pages hurt SEO (Google's helpful-content and duplicate-content guidance) and make the library feel cluttered.
+- Trade-offs: some real exercises without a picture or text are hidden until wger improves them; the duplicate matching is deliberately conservative, so a few near-duplicates remain.
+
+## New brand palette: Galactic Blue, True Blue, Magenta Pink
+- Decision: replace the brown theme with the owner's palette (#04183B, #2C92E5, #ED1F9E). For text and buttons the blue is darkened to #1A6FC0 (5.15:1 with white) and the pink to #D0198B (5.0:1) in light mode; dark mode uses #4BA6EE and #F45DB8 with navy text (≥ 5.9:1). Pink is reserved for the one main call to action per page.
+- Alternatives considered: use the exact palette everywhere; keep brown.
+- Why: the owner's choice for a more energetic, sporty look. The raw True Blue (3.3:1) and Magenta (4.0:1) fail WCAG AA for normal text on white, so the hue is kept and only the lightness changed. Because colours are tokens in one CSS file, the switch touched one file plus the logo, favicon and share image.
+- Trade-offs: heatmap "low" moved to a lighter sky blue so it does not look like a link or button colour.
+
+## Admin page for the wger sync, and rest times in settings
+- Decision: `/admin` (ADMIN role only) shows the last sync and starts one in the background; Settings gets default rest times for compound and isolation exercises that apply to the active programme immediately (V6).
+- Alternatives considered: no manual sync (weekly schedule only); rest time only per exercise.
+- Why: both were promised in SPEC (§5, FR-17). The admin role is set directly in the database, so no admin UI for roles is needed.
+- Trade-offs: rest settings overwrite per-exercise rest times in the active programme.

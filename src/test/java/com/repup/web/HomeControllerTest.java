@@ -25,6 +25,9 @@ class HomeControllerTest {
     @MockitoBean
     private UserDetailsService userDetailsService;
 
+    @MockitoBean
+    private com.repup.service.ExerciseService exerciseService;
+
     @Autowired
     private MockMvc mockMvc;
 

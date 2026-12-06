@@ -18,7 +18,7 @@
         labels: data.labels,
         datasets: [
           { label: 'Top set (kg)', data: data.topWeight, borderColor: css('--accent'), backgroundColor: css('--accent'), tension: 0.2 },
-          { label: 'Estimated 1RM (kg)', data: data.e1rm, borderColor: text, backgroundColor: text, borderDash: [6, 4], tension: 0.2, spanGaps: true }
+          { label: 'Estimated 1RM (kg)', data: data.e1rm, borderColor: css('--highlight'), backgroundColor: css('--highlight'), borderDash: [6, 4], tension: 0.2, spanGaps: true }
         ]
       },
       options: {

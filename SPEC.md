@@ -25,8 +25,8 @@ Keep this table in sync with the implementation; it is the backbone of the repor
 | External API via back-end | wger REST API called **only from the back-end** by `WgerSyncService` (first start + weekly); 979 exercises cached in PostgreSQL; pages read our tables only ✅ |
 | Responsive design | Mobile-first Tailwind CSS; compact header and scrollable tab navigation in the logged-in area; every page checked at 360 px and desktop, light and dark ✅ |
 | SEO optimisation | Server-side rendering, unique titles/meta descriptions, clean slugs, canonical URLs, Open Graph/Twitter, JSON-LD (Organization, WebSite + SearchAction, BreadcrumbList), generated `sitemap.xml` and `robots.txt`, `noindex` on private pages, gzip + long caching ✅ · Lighthouse run and Search Console: to do on the live site |
-| Database communication | PostgreSQL (Neon) via Spring Data JPA; schema versioned with Flyway migrations V1–V5 ✅ |
-| UI/UX best practices | Hevy-style logging flow (Previous / kg / reps / ✓), rest timer, weight suggestions, exercise swap (FR-18), landing page with real app screenshots (FR-1), dark mode, 44 px tap targets, friendly error pages ✅ · usability test with real users: to do |
+| Database communication | PostgreSQL (Neon) via Spring Data JPA; schema versioned with Flyway migrations V1–V8 ✅ |
+| UI/UX best practices | Hevy-style logging flow (Previous / kg / reps / ✓), rest timer, weight suggestions, exercise swap (FR-18), muscle heatmap (FR-19), custom programme builder (FR-20), animated landing page with real app screenshots (FR-1), phone bottom tab bar, dark mode, 44 px tap targets, friendly error pages ✅ · usability test with real users: to do |
 | MO4 web security (learning outcome) | BCrypt, CSRF tokens (also on JSON via `X-CSRF-TOKEN`), XSS-safe templating + jsoup sanitising, parameterised JPQL, ownership checks in every service query (404 for other users), CSP/referrer/frame headers, login rate limiting (5 failures → 15 min), secrets in env vars ✅ |
 | MO2 accessibility + usability testing | Labels and fieldsets on all forms, skip link, keyboard-usable controls, `aria-live` timer, chart with text alternative and data table ✅ · axe/Lighthouse check and task-based usability test with 3–5 users + SUS: to do |
 
@@ -87,8 +87,8 @@ Browser ──HTTPS──> Spring Boot app (Render)
 
 ### Public area
 - **FR-1 Landing page** (`/`): value proposition, screenshots/illustrations, "Get started free" CTA, link to the exercise library.
-- **FR-2 Exercise library** (`/exercises`): paginated grid/list; filter by muscle group and equipment; text search by name; server-side filtering via query params (`/exercises?muscle=chest&equipment=dumbbell&q=press`) so filtered pages are shareable.
-- **FR-3 Exercise detail** (`/exercises/{slug}`): name, image, sanitised description, primary/secondary muscles, equipment, category, "similar exercises" (same primary muscle). Logged-in users also see their own best set / last performance for that exercise.
+- **FR-2 Exercise library** (`/exercises`): only curated ("listed") exercises: entries without muscle data, without an image or real description, cardio entries and duplicate names are hidden after every sync (`LibraryCurationService`); a hidden duplicate's URL 301-redirects to the copy kept. Paginated grid/list; filter by muscle group and equipment; text search by name; server-side filtering via query params (`/exercises?muscle=chest&equipment=dumbbell&q=press`) so filtered pages are shareable.
+- **FR-3 Exercise detail** (`/exercises/{slug}`): name, image, a body diagram of the main/helping muscles (also used as the card picture when wger has no image), sanitised description, primary/secondary muscles, equipment, category, "similar exercises" (same primary muscle). Logged-in users also see their own best set / last performance for that exercise.
 
 ### Accounts and sessions
 - **FR-4 Register** (`/register`): email, display name, password (min 8 chars), confirm password; server-side validation; duplicate email handled gracefully. After registering → log in automatically → onboarding.
@@ -128,6 +128,9 @@ Browser ──HTTPS──> Spring Boot app (Render)
 ### Should-have (after MVP)
 - **FR-18 Swap exercise:** on the programme or workout screen, swap an exercise for another with the same movement pattern and compatible equipment ("machine is busy").
 
+- **FR-19 Muscle heatmap:** a front/back body diagram colours 13 muscle groups by weekly sets (primary muscle = 1 set, secondary = 0.5). Shown for the programme's planned week (`/app/program`), the sets actually logged since Monday (`/app`) and live in the programme editor. Added 6 Dec 2026 at the owner's request as RepUp's distinguishing feature.
+- **FR-20 Custom programmes:** "Build my own" creates a draft programme; the user adds/renames/deletes days (1–7) and adds exercises from the catalogue with sets (1–10), rep range (1–50) and rest (30–600 s). "Use this programme" archives the old one (history stays). The active programme can be edited the same way. Added 6 Dec 2026.
+
 ### Could-have (only if time remains)
 - AI coach (Gemini API) commenting on recent workouts; body-weight tracking; nutrition (Open Food Facts).
 
@@ -141,14 +144,14 @@ All tables have `id BIGSERIAL PK`, plus `created_at`/`updated_at` where useful. 
 | Table | Key columns |
 |---|---|
 | `app_user` | `email` (unique, lower-cased), `password_hash`, `display_name`, `role` (USER/ADMIN), `enabled` |
-| `user_profile` | `user_id` (FK, unique), `goal`, `level`, `days_per_week`, `equipment_access`, `theme` (SYSTEM/LIGHT/DARK), `onboarding_completed` |
+| `user_profile` | `user_id` (FK, unique), `goal`, `level`, `days_per_week`, `equipment_access`, `theme` (SYSTEM/LIGHT/DARK), `rest_compound_seconds`/`rest_isolation_seconds` (V6, null = programme default), `onboarding_completed` |
 | `muscle` | `wger_id` (unique), `name`, `is_front` |
 | `equipment` | `wger_id` (unique), `name` |
 | `exercise_category` | `wger_id` (unique), `name` |
-| `exercise` | `wger_id` (unique), `slug` (unique), `name`, `description_html` (sanitised), `category_id`, `image_url`, `last_synced_at` |
+| `exercise` | `wger_id` (unique), `slug` (unique), `name`, `description_html` (sanitised), `category_id`, `image_url`, `last_synced_at`, `listed`, `duplicate_of_id` (V8) |
 | `exercise_muscle` | `exercise_id`, `muscle_id`, `is_primary` |
 | `exercise_equipment` | `exercise_id`, `equipment_id` |
-| `training_exercise` | `slug` (unique), `name`, `pattern` (see §8), `is_compound`, `min_level`, `fits_full_gym`/`fits_dumbbells`/`fits_bodyweight`, `load_increment_kg`, `sort_order`, `wger_names`, `exercise_id` (nullable link to the wger library). Curated catalogue used by the generator (replaces the planned `exercise_pattern`, see DECISIONS.md) |
+| `training_exercise` | `slug` (unique), `name`, `pattern` (see §8), `is_compound`, `primary_muscles`/`secondary_muscles` (V7, muscle group codes), `min_level`, `fits_full_gym`/`fits_dumbbells`/`fits_bodyweight`, `load_increment_kg`, `sort_order`, `wger_names`, `exercise_id` (nullable link to the wger library). Curated catalogue used by the generator (replaces the planned `exercise_pattern`, see DECISIONS.md) |
 | `program` | `user_id`, `name`, `split_type`, `goal`, `level`, `active`, `archived_at` |
 | `program_day` | `program_id`, `day_index`, `name` (e.g. "Upper A") |
 | `program_exercise` | `program_day_id`, `training_exercise_id`, `position`, `sets`, `rep_min`, `rep_max`, `rest_seconds` |
@@ -213,7 +216,9 @@ Implemented in `ProgressionService`, unit-tested.
 | `POST /api/workouts/{id}/sets`, `PUT/DELETE /api/sets/{id}`, `POST /api/workouts/{id}/finish` | owner | JSON, CSRF header required |
 | `/app/history`, `/app/history/{id}` | owner | |
 | `/app/progress`, `/app/progress/{slug}` | auth | |
-| `/app/settings` | auth | |
+| `/app/program/custom`, `/app/program/{id}/edit` (+ POST actions for days and exercises) | owner | Custom programme editor (FR-20) |
+| `/app/settings`, `POST /app/settings/rest` | auth | |
+| `/admin`, `POST /admin/wger-sync` | ADMIN role | Last sync + manual sync button |
 | `/sitemap.xml`, `/robots.txt` | public | Generated |
 | Custom `404`/`500` pages | public | Styled, helpful links |
 
@@ -246,13 +251,13 @@ Implemented in `ProgressionService`, unit-tested.
 
 ## 13. UI/UX, responsive design and accessibility (MO2)
 
-- **Mobile-first.** Breakpoints: < 640 px (phone: bottom tab bar Home / Program / History / Progress), ≥ 768 px (tablet), ≥ 1024 px (desktop: top nav, wider grid).
+- **Mobile-first.** Breakpoints: < 640 px (phone: fixed bottom tab bar Home / Programme / History / Progress / Settings), ≥ 768 px (tablet), ≥ 1024 px (desktop: top nav, wider grid).
 - **Design language:** Hevy-inspired: neutral (slightly warm) greys, one brand accent colour, rounded cards, bold sans-serif (Inter), generous spacing, clear set table.
-- **Brand accent: dark brown ("espresso"), defined as Tailwind theme tokens, never hard-coded:**
-  - Light mode: accent `#5C3A21` (buttons, active tab, links; white text on it), hover `#4A2E1A`, soft tint `#F3EBE3` for highlighted rows/completed sets.
-  - Dark mode: a dark brown would disappear on a near-black background, so the same hue is lightened to caramel: accent `#C8996B` (dark text `#1A120B` on accent buttons), hover `#D9AE82`, soft tint `#2A1F17`.
-  - Verify every pairing meets WCAG AA contrast (≥ 4.5:1 for text) and adjust the shade if needed; record the final values in DECISIONS.md.
-- **Dark mode:** true dark surfaces (`#0E0C0B` background, cards `#1A1715`), warm-neutral greys to match the brown accent.
+- **Brand palette (changed 6 Dec 2026, see DECISIONS.md): Galactic Blue `#04183B`, True Blue `#2C92E5`, Magenta Pink `#ED1F9E`**, defined once as CSS variables / Tailwind theme tokens in `src/main/frontend/app.css`, never hard-coded:
+  - Light mode: text `#04183B`, accent `#1A6FC0` (True Blue darkened for AA: 5.15:1 with white), highlight `#D0198B` (Magenta darkened: 5.0:1 with white) for the single main call to action, background `#F4F7FB`.
+  - Dark mode: background `#020E24`, cards `#071A3A`, accent `#4BA6EE` and highlight `#F45DB8` with Galactic Blue text on them (≥ 5.9:1).
+  - The navy hero with blue/pink glow is used on the landing page; the logo uses the True Blue → Magenta gradient.
+- **Muscle heatmap colours:** grey = not trained, light blue = low (< 10 weekly sets), green = good (10–20), red = very high (> 20). Never the only signal: legend text, tooltips and a data table carry the same information.
 - Tap targets ≥ 44 × 44 px; numeric inputs use `inputmode="decimal"` / `inputmode="numeric"` so phones show the number pad.
 - Feedback for every action (saved ✓ state, toasts, loading states); empty states with a clear next step; confirm before destructive actions.
 - **WCAG 2.1 AA:** colour contrast ≥ 4.5:1 for text, visible focus styles, full keyboard operation, form labels and error messages linked with `aria-describedby`, `prefers-reduced-motion` respected, skip-to-content link.

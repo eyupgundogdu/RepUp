@@ -21,12 +21,14 @@ public class ProgramController {
     private final UserService userService;
     private final ProgramService programService;
     private final com.repup.service.MuscleMapService muscleMaps;
+    private final com.repup.service.CustomProgramService custom;
 
     public ProgramController(UserService userService, ProgramService programService,
-                             com.repup.service.MuscleMapService muscleMaps) {
+                             com.repup.service.MuscleMapService muscleMaps, com.repup.service.CustomProgramService custom) {
         this.userService = userService;
         this.programService = programService;
         this.muscleMaps = muscleMaps;
+        this.custom = custom;
     }
 
     @GetMapping("/app/program")
@@ -38,6 +40,7 @@ public class ProgramController {
         }
         model.addAttribute("program", program.get());
         muscleMaps.plannedForActiveProgram(user.getId()).ifPresent(m -> model.addAttribute("plannedMap", m));
+        custom.draftId(user.getId()).ifPresent(d -> model.addAttribute("draftId", d));
         return "app/program";
     }
 

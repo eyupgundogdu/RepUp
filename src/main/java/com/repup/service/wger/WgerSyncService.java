@@ -53,6 +53,7 @@ public class WgerSyncService {
     private final EquipmentRepository equipment;
     private final ExerciseCategoryRepository categories;
     private final LibraryLinkService libraryLinks;
+    private final com.repup.service.LibraryCurationService curation;
     private final JdbcTemplate jdbc;
     private final boolean syncOnStartup;
     private final String baseUrl;
@@ -61,7 +62,8 @@ public class WgerSyncService {
     public WgerSyncService(RestClient.Builder builder, ObjectMapper json, TransactionTemplate tx,
                            ExerciseRepository exercises, MuscleRepository muscles,
                            EquipmentRepository equipment, ExerciseCategoryRepository categories,
-                           LibraryLinkService libraryLinks, JdbcTemplate jdbc,
+                           LibraryLinkService libraryLinks, com.repup.service.LibraryCurationService curation,
+                           JdbcTemplate jdbc,
                            @Value("${app.wger.base-url:https://wger.de/api/v2}") String baseUrl,
                            @Value("${app.wger.sync-on-startup:true}") boolean syncOnStartup) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
@@ -78,6 +80,7 @@ public class WgerSyncService {
         this.equipment = equipment;
         this.categories = categories;
         this.libraryLinks = libraryLinks;
+        this.curation = curation;
         this.jdbc = jdbc;
         this.baseUrl = baseUrl;
         this.syncOnStartup = syncOnStartup;
@@ -96,6 +99,7 @@ public class WgerSyncService {
             syncAll();
         } else if (exercises.count() > 0) {
             libraryLinks.linkUnmatched(); // catalogue rows added by a newer migration get linked too
+            curation.curate();            // rules may have changed with a new version
         }
     }
 
@@ -152,6 +156,7 @@ public class WgerSyncService {
             log.info("wger sync finished: {} exercises saved, {} skipped (no English name)", saved, skipped);
             jdbc.update("insert into wger_sync_run (saved) values (?)", saved);
             libraryLinks.linkUnmatched();
+            curation.curate();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (Exception e) {

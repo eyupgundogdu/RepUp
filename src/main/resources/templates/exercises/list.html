@@ -52,7 +52,10 @@
                class="card flex h-full gap-4 p-4 text-text no-underline hover:border-accent hover:no-underline">
                 <img th:if="${ex.imageUrl}" th:src="${ex.imageUrl}" alt="" loading="lazy" width="64" height="64"
                      class="size-16 shrink-0 rounded-lg bg-white object-contain">
-                <div th:unless="${ex.imageUrl}" class="grid size-16 shrink-0 place-items-center rounded-lg bg-accent-soft text-xl font-bold text-accent" aria-hidden="true"
+                <div th:if="${ex.imageUrl == null and ex.muscleMap != null}" class="grid size-16 shrink-0 place-items-center rounded-lg bg-accent-soft p-1" aria-hidden="true">
+                    <th:block th:replace="~{fragments/musclemap :: diagram(${ex.muscleMap}, 'Muscles worked')}"></th:block>
+                </div>
+                <div th:if="${ex.imageUrl == null and ex.muscleMap == null}" class="grid size-16 shrink-0 place-items-center rounded-lg bg-accent-soft text-xl font-bold text-accent" aria-hidden="true"
                      th:text="${#strings.substring(ex.name, 0, 1)}">B</div>
                 <div class="min-w-0">
                     <h2 class="font-semibold" th:text="${ex.name}">Bench press</h2>

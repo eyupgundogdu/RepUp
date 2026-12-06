@@ -19,7 +19,7 @@
                 <p class="text-sm text-muted" th:text="${d.programName}">Upper/Lower – Muscle</p>
                 <form th:if="${d.nextDayId}" th:action="@{/app/workouts}" method="post" class="mt-4">
                     <input type="hidden" name="programDayId" th:value="${d.nextDayId}">
-                    <button type="submit" class="btn-primary">Start workout</button>
+                    <button type="submit" class="btn-highlight">Start workout</button>
                 </form>
             </th:block>
         </section>

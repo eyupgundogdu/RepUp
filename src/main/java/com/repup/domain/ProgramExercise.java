@@ -52,6 +52,14 @@ public class ProgramExercise {
         this.restSeconds = (short) restSeconds;
     }
 
+    /** Custom programme editor: change the target. */
+    public void changeTarget(int sets, int repMin, int repMax, int restSeconds) {
+        this.sets = (short) sets;
+        this.repMin = (short) repMin;
+        this.repMax = (short) repMax;
+        this.restSeconds = (short) restSeconds;
+    }
+
     /** FR-18: replace the exercise with another one of the same movement pattern. */
     public void swapExercise(TrainingExercise replacement) {
         if (replacement.getPattern() != exercise.getPattern()) {

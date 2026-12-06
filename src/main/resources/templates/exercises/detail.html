@@ -27,6 +27,13 @@
         </article>
 
         <aside class="card space-y-5">
+            <figure th:if="${exercise.muscleMap}">
+                <th:block th:replace="~{fragments/musclemap :: diagram(${exercise.muscleMap}, 'Body diagram: muscles worked by ' + ${exercise.name})}"></th:block>
+                <figcaption class="mt-2 flex flex-wrap justify-center gap-3 text-xs text-muted">
+                    <span class="flex items-center gap-1"><span class="mm-swatch mm-swatch-primary" aria-hidden="true"></span>Main muscles</span>
+                    <span class="flex items-center gap-1"><span class="mm-swatch mm-swatch-secondary" aria-hidden="true"></span>Also works</span>
+                </figcaption>
+            </figure>
             <div>
                 <h2 class="font-semibold">Main muscles</h2>
                 <p class="mt-2 flex flex-wrap gap-1">

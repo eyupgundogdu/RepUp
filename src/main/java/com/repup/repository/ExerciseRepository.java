@@ -17,6 +17,8 @@ public interface ExerciseRepository extends JpaRepository<Exercise, Long> {
 
     boolean existsBySlug(String slug);
 
+    long countByListedTrue();
+
     /** Used to link our curated catalogue to the wger library by exercise name. */
     Optional<Exercise> findFirstByNameIgnoreCaseOrderByIdAsc(String name);
 
@@ -29,7 +31,7 @@ public interface ExerciseRepository extends JpaRepository<Exercise, Long> {
      */
     @Query("""
             select e from Exercise e
-            where (:q = '' or lower(e.name) like concat('%', :q, '%'))
+            where e.listed = true and (:q = '' or lower(e.name) like concat('%', :q, '%'))
               and (:muscle = '' or exists (
                     select 1 from Exercise e2 join e2.muscles l
                     where e2 = e and l.muscle.slug = :muscle))
@@ -46,14 +48,14 @@ public interface ExerciseRepository extends JpaRepository<Exercise, Long> {
     /** Other exercises that train the same primary muscle. */
     @Query("""
             select distinct e from Exercise e join e.muscles l
-            where l.primary = true and l.muscle.id in :muscleIds and e.id <> :excludeId
+            where e.listed = true and l.primary = true and l.muscle.id in :muscleIds and e.id <> :excludeId
             order by e.name
             """)
     List<Exercise> findSimilar(@Param("muscleIds") List<Long> muscleIds,
                                @Param("excludeId") Long excludeId,
                                Pageable pageable);
 
-    @Query("select e.slug as slug, e.lastSyncedAt as lastSyncedAt from Exercise e order by e.name")
+    @Query("select e.slug as slug, e.lastSyncedAt as lastSyncedAt from Exercise e where e.listed = true order by e.name")
     List<SitemapEntry> findSitemapEntries();
 
     interface SitemapEntry {

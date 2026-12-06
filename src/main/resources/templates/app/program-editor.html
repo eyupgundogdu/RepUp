@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(title='Edit programme | RepUp', description='Build your own training programme.', content=~{::main})}">
+<body>
+<main class="mx-auto max-w-6xl px-4 py-10" th:with="e=${editor}, rests=${ {30, 45, 60, 90, 120, 150, 180, 240, 300} }">
+    <nav th:replace="~{app/nav :: nav('program')}"></nav>
+    <p class="text-sm"><a th:href="@{/app/program}">← Back to my programme</a></p>
+    <h1 class="mt-2 text-3xl font-extrabold tracking-tight" th:text="${e.active} ? 'Edit your programme' : 'Build your own programme'">Build your own programme</h1>
+    <p class="mt-2 max-w-2xl text-muted">Add days and exercises. The body map shows how many sets each muscle gets per week, so you can see straight away what is missing or too much.</p>
+    <p th:if="${error}" class="alert mt-4 border-red-600/50" role="alert" th:text="${error}">Error</p>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
+        <div class="space-y-6">
+            <form th:action="@{/app/program/{id}/name(id=${e.id})}" method="post" class="card flex flex-wrap items-end gap-3">
+                <div class="min-w-0 flex-1">
+                    <label for="programme-name" class="field-label">Programme name</label>
+                    <input id="programme-name" name="name" th:value="${e.name}" maxlength="100" required class="field-input">
+                </div>
+                <button type="submit" class="btn-secondary">Save name</button>
+            </form>
+
+            <section th:each="day, stat : ${e.days}" th:id="'day-' + ${day.id}" class="card scroll-mt-24"
+                     th:attr="aria-labelledby='day-heading-' + ${day.id}">
+                <div class="flex flex-wrap items-end gap-3">
+                    <form th:action="@{/app/program/{id}/days/{d}/name(id=${e.id},d=${day.id})}" method="post" class="flex min-w-0 flex-1 items-end gap-2">
+                        <div class="min-w-0 flex-1">
+                            <label th:for="'day-name-' + ${day.id}" class="field-label" th:id="'day-heading-' + ${day.id}" th:text="'Day ' + ${stat.count}">Day 1</label>
+                            <input th:id="'day-name-' + ${day.id}" name="name" th:value="${day.name}" maxlength="50" required class="field-input">
+                        </div>
+                        <button type="submit" class="btn-secondary px-3">Rename</button>
+                    </form>
+                    <form th:if="${e.days.size() > 1}" th:action="@{/app/program/{id}/days/{d}/delete(id=${e.id},d=${day.id})}" method="post">
+                        <button type="submit" class="btn-secondary px-3 text-red-700 dark:text-red-300" th:attr="aria-label='Delete ' + ${day.name}">Delete day</button>
+                    </form>
+                </div>
+
+                <p th:if="${day.items.isEmpty()}" class="mt-4 text-sm text-muted">No exercises yet. Add the first one below.</p>
+                <ol class="mt-4 space-y-3">
+                    <li th:each="item : ${day.items}" class="rounded-xl border border-border p-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <p class="font-semibold" th:text="${item.name}">Barbell Bench Press</p>
+                                <p class="text-xs text-muted" th:text="${item.muscles}">Chest</p>
+                            </div>
+                            <form th:action="@{/app/program/{id}/exercises/{pe}/delete(id=${e.id},pe=${item.id})}" method="post">
+                                <input type="hidden" name="dayId" th:value="${day.id}">
+                                <button type="submit" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-muted hover:bg-accent-soft" th:attr="aria-label='Remove ' + ${item.name}">✕</button>
+                            </form>
+                        </div>
+                        <form th:action="@{/app/program/{id}/exercises/{pe}(id=${e.id},pe=${item.id})}" method="post" class="mt-2 grid grid-cols-2 items-end gap-2 sm:grid-cols-5">
+                            <input type="hidden" name="dayId" th:value="${day.id}">
+                            <div><label class="text-xs text-muted" th:for="'s' + ${item.id}">Sets</label>
+                                <input th:id="'s' + ${item.id}" name="sets" type="number" inputmode="numeric" min="1" max="10" required th:value="${item.sets}" class="field-input"></div>
+                            <div><label class="text-xs text-muted" th:for="'r1' + ${item.id}">Reps from</label>
+                                <input th:id="'r1' + ${item.id}" name="repMin" type="number" inputmode="numeric" min="1" max="50" required th:value="${item.repMin}" class="field-input"></div>
+                            <div><label class="text-xs text-muted" th:for="'r2' + ${item.id}">Reps to</label>
+                                <input th:id="'r2' + ${item.id}" name="repMax" type="number" inputmode="numeric" min="1" max="50" required th:value="${item.repMax}" class="field-input"></div>
+                            <div><label class="text-xs text-muted" th:for="'rest' + ${item.id}">Rest</label>
+                                <select th:id="'rest' + ${item.id}" name="restSeconds" class="field-input">
+                                    <option th:each="r : ${rests}" th:value="${r}" th:selected="${r == item.restSeconds}" th:text="${r} + ' s'">90 s</option>
+                                    <option th:unless="${rests.contains(item.restSeconds)}" th:value="${item.restSeconds}" selected th:text="${item.restSeconds} + ' s'">75 s</option>
+                                </select></div>
+                            <button type="submit" class="btn-secondary col-span-2 sm:col-span-1">Save</button>
+                        </form>
+                    </li>
+                </ol>
+
+                <form th:action="@{/app/program/{id}/days/{d}/exercises(id=${e.id},d=${day.id})}" method="post"
+                      class="mt-4 grid grid-cols-2 items-end gap-2 rounded-xl bg-accent-soft p-3 sm:grid-cols-6">
+                    <div class="col-span-2 sm:col-span-6">
+                        <label class="field-label" th:for="'add-' + ${day.id}">Add an exercise</label>
+                        <select th:id="'add-' + ${day.id}" name="trainingExerciseId" required class="field-input">
+                            <option value="">Choose…</option>
+                            <optgroup th:each="g : ${e.exerciseOptions}" th:label="${g.label}">
+                                <option th:each="o : ${g.options}" th:value="${o.id}" th:text="${o.name}">Bench press</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div><label class="text-xs text-muted" th:for="'as' + ${day.id}">Sets</label>
+                        <input th:id="'as' + ${day.id}" name="sets" type="number" inputmode="numeric" min="1" max="10" value="3" required class="field-input"></div>
+                    <div><label class="text-xs text-muted" th:for="'ar1' + ${day.id}">Reps from</label>
+                        <input th:id="'ar1' + ${day.id}" name="repMin" type="number" inputmode="numeric" min="1" max="50" value="8" required class="field-input"></div>
+                    <div><label class="text-xs text-muted" th:for="'ar2' + ${day.id}">Reps to</label>
+                        <input th:id="'ar2' + ${day.id}" name="repMax" type="number" inputmode="numeric" min="1" max="50" value="12" required class="field-input"></div>
+                    <div><label class="text-xs text-muted" th:for="'arest' + ${day.id}">Rest</label>
+                        <select th:id="'arest' + ${day.id}" name="restSeconds" class="field-input">
+                            <option th:each="r : ${rests}" th:value="${r}" th:selected="${r == 90}" th:text="${r} + ' s'">90 s</option>
+                        </select></div>
+                    <button type="submit" class="btn-primary col-span-2">Add</button>
+                </form>
+            </section>
+
+            <form th:if="${e.days.size() < 7}" th:action="@{/app/program/{id}/days(id=${e.id})}" method="post">
+                <button type="submit" class="btn-secondary w-full">+ Add a day</button>
+            </form>
+        </div>
+
+        <aside class="space-y-4 lg:sticky lg:top-24">
+            <div th:replace="~{fragments/musclemap :: heatmap(${e.muscleMap}, 'Weekly muscle balance', 'Updates every time you change the programme.')}"></div>
+            <div class="card">
+                <th:block th:unless="${e.active}">
+                    <p class="text-sm text-muted">Happy with it? Your current programme will be archived (your history stays).</p>
+                    <form th:action="@{/app/program/{id}/activate(id=${e.id})}" method="post" class="mt-3">
+                        <button type="submit" class="btn-primary w-full">Use this programme</button>
+                    </form>
+                    <form th:action="@{/app/program/{id}/discard(id=${e.id})}" method="post" class="mt-2">
+                        <button type="submit" class="btn-secondary w-full">Discard draft</button>
+                    </form>
+                </th:block>
+                <th:block th:if="${e.active}">
+                    <p class="text-sm text-muted">Changes are saved straight away and used from your next workout.</p>
+                    <p class="mt-3"><a th:href="@{/app/program}" class="btn-primary w-full">Done</a></p>
+                </th:block>
+            </div>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

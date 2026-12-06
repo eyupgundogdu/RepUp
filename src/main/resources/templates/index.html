@@ -5,33 +5,108 @@
           description='RepUp builds a strength-training programme around your goal, schedule and equipment, then helps you log every set and progress week by week.',
           content=~{::main})}">
 <body>
-<main class="mx-auto max-w-5xl px-4 py-16 sm:py-24">
-    <p th:if="${param.deleted}" class="alert mb-8" role="status">Your account and all its data were deleted.</p>
-    <p th:if="${param.loggedOut}" class="alert mb-8" role="status">You have been logged out.</p>
-    <h1 class="max-w-2xl text-4xl font-extrabold tracking-tight sm:text-5xl">Train with a plan. Log every set. Get stronger.</h1>
-    <p class="mt-4 max-w-xl text-lg text-muted">RepUp builds a strength programme around your goal, schedule and equipment, then suggests the weight for your next set.</p>
-    <p class="mt-8 flex flex-wrap gap-3">
-        <a th:href="@{/register}" class="btn-primary">Create a free account</a>
-        <a th:href="@{/exercises}" class="btn-secondary">Browse the exercise library</a>
-    </p>
-
-    <section class="mt-16 grid gap-4 sm:grid-cols-3" aria-labelledby="features-heading">
-        <h2 id="features-heading" class="sr-only">What RepUp does</h2>
-        <article class="card">
-            <h3 class="font-semibold">A plan that fits you</h3>
-            <p class="mt-2 text-sm text-muted">Answer four questions: goal, experience, days per week and equipment. RepUp builds your weekly programme.</p>
-        </article>
-        <article class="card">
-            <h3 class="font-semibold">Log sets in the gym</h3>
-            <p class="mt-2 text-sm text-muted">Tick off each set on your phone. A rest timer starts automatically.</p>
-        </article>
-        <article class="card">
-            <h3 class="font-semibold">Progress every week</h3>
-            <p class="mt-2 text-sm text-muted">Hit the top of your rep range and RepUp suggests a heavier weight next time.</p>
-        </article>
+<main class="landing">
+    <section class="hero relative isolate overflow-hidden bg-navy text-white" aria-labelledby="hero-heading">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:py-24 lg:grid-cols-[minmax(0,1fr)_26rem]">
+            <div>
+                <p th:if="${param.deleted}" class="mb-6 rounded-xl bg-white/10 px-4 py-3 text-sm" role="status">Your account and all its data were deleted.</p>
+                <p th:if="${param.loggedOut}" class="mb-6 rounded-xl bg-white/10 px-4 py-3 text-sm" role="status">You have been logged out.</p>
+                <p class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-3 py-1 text-sm text-[#C9D6EE]">
+                    <span class="size-2 rounded-full bg-[#ED1F9E]" aria-hidden="true"></span> Free strength-training planner
+                </p>
+                <h1 id="hero-heading" class="mt-5 text-4xl font-extrabold tracking-tight sm:text-6xl">Train with a plan.<br><span class="hero-gradient-text">See every muscle grow.</span></h1>
+                <p class="mt-5 max-w-xl text-lg text-[#C9D6EE]">RepUp builds a strength programme around your goal, schedule and equipment, suggests the weight for your next set and shows which muscles you trained this week.</p>
+                <p class="mt-8 flex flex-wrap gap-3">
+                    <a th:href="@{/register}" class="btn-highlight px-6 text-base">Get started free</a>
+                    <a th:href="@{/exercises}" class="inline-flex min-h-11 items-center rounded-xl border border-white/30 px-5 font-semibold text-white no-underline hover:bg-white/10 hover:no-underline">Browse exercises</a>
+                </p>
+                <dl class="mt-10 grid max-w-lg grid-cols-3 gap-4">
+                    <div><dt class="text-xs uppercase tracking-wide text-[#A9B8D3]">Exercises</dt>
+                        <dd class="text-3xl font-extrabold"><span class="count-up" th:attr="data-target=${exerciseCount}" th:text="${exerciseCount}">450</span></dd></div>
+                    <div><dt class="text-xs uppercase tracking-wide text-[#A9B8D3]">Muscle groups</dt>
+                        <dd class="text-3xl font-extrabold"><span class="count-up" data-target="13">13</span></dd></div>
+                    <div><dt class="text-xs uppercase tracking-wide text-[#A9B8D3]">Questions to a plan</dt>
+                        <dd class="text-3xl font-extrabold"><span class="count-up" data-target="4">4</span></dd></div>
+                </dl>
+            </div>
+            <figure class="hero-card rounded-3xl border border-white/15 bg-white/5 p-5 backdrop-blur">
+                <div class="flex items-center justify-between text-sm">
+                    <span class="font-semibold">Muscle heatmap</span>
+                    <span id="demo-week" class="rounded-full bg-white/10 px-3 py-1 text-xs" aria-live="off">Week 1</span>
+                </div>
+                <div class="dark-diagram mt-4" id="demo-map">
+                    <th:block th:replace="~{fragments/musclemap :: diagram(${demoMap}, 'Example body heatmap: chest and back trained well, legs low')}"></th:block>
+                </div>
+                <figcaption class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#C9D6EE]">
+                    <span class="flex items-center gap-1"><span class="mm-swatch mm-low" aria-hidden="true"></span>Low</span>
+                    <span class="flex items-center gap-1"><span class="mm-swatch mm-good" aria-hidden="true"></span>Good</span>
+                    <span class="flex items-center gap-1"><span class="mm-swatch mm-high" aria-hidden="true"></span>Very high</span>
+                </figcaption>
+            </figure>
+        </div>
     </section>
 
-    <section class="mt-16" aria-labelledby="screens-heading">
+    <section class="mx-auto max-w-6xl px-4 py-16 sm:py-24" aria-labelledby="features-heading">
+        <h2 id="features-heading" class="reveal max-w-2xl text-3xl font-extrabold tracking-tight sm:text-4xl">Everything you need between the first warm-up set and your next personal best</h2>
+        <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <article class="reveal card transition hover:-translate-y-1 hover:border-accent">
+                <span class="grid size-11 place-items-center rounded-xl bg-accent-soft text-accent"><svg aria-hidden="true" viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v4M16 3v4M4 7h16v14H4zM8 12h3M8 16h8"/></svg></span>
+                <h3 class="mt-4 font-semibold">A plan that fits you</h3>
+                <p class="mt-2 text-sm text-muted">Answer four questions: goal, experience, days per week and equipment. RepUp builds your weekly programme in a second.</p>
+            </article>
+            <article class="reveal card transition hover:-translate-y-1 hover:border-accent">
+                <span class="grid size-11 place-items-center rounded-xl bg-accent-soft text-accent"><svg aria-hidden="true" viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></span>
+                <h3 class="mt-4 font-semibold">Muscle heatmap</h3>
+                <p class="mt-2 text-sm text-muted">A body map colours every muscle by its weekly sets: blue is too little, green is just right, red is a lot. Fix your plan at a glance.</p>
+            </article>
+            <article class="reveal card transition hover:-translate-y-1 hover:border-accent">
+                <span class="grid size-11 place-items-center rounded-xl bg-accent-soft text-accent"><svg aria-hidden="true" viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
+                <h3 class="mt-4 font-semibold">One-tap logging</h3>
+                <p class="mt-2 text-sm text-muted">Previous result, weight and reps are filled in. Tap ✓ and the set is saved, even with bad gym Wi-Fi.</p>
+            </article>
+            <article class="reveal card transition hover:-translate-y-1 hover:border-accent">
+                <span class="grid size-11 place-items-center rounded-xl bg-accent-soft text-accent"><svg aria-hidden="true" viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/></svg></span>
+                <h3 class="mt-4 font-semibold">Rest timer</h3>
+                <p class="mt-2 text-sm text-muted">Starts by itself after every set, survives a reload and beeps when it is time to lift again.</p>
+            </article>
+            <article class="reveal card transition hover:-translate-y-1 hover:border-accent">
+                <span class="grid size-11 place-items-center rounded-xl bg-accent-soft text-accent"><svg aria-hidden="true" viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4M4 20h16M7 15l4-4 3 3 5-6"/></svg></span>
+                <h3 class="mt-4 font-semibold">Smart progression</h3>
+                <p class="mt-2 text-sm text-muted">Hit the top of your rep range and RepUp suggests a heavier weight next time. Charts show your strength going up.</p>
+            </article>
+            <article class="reveal card transition hover:-translate-y-1 hover:border-accent">
+                <span class="grid size-11 place-items-center rounded-xl bg-accent-soft text-accent"><svg aria-hidden="true" viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
+                <h3 class="mt-4 font-semibold">Build your own</h3>
+                <p class="mt-2 text-sm text-muted">Prefer your own split? Create days, pick exercises, set sets, reps and rest, and watch the heatmap update.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="border-y border-border bg-surface" aria-labelledby="how-heading">
+        <div class="mx-auto max-w-6xl px-4 py-16 sm:py-24">
+            <h2 id="how-heading" class="reveal text-3xl font-extrabold tracking-tight sm:text-4xl">How it works</h2>
+            <ol class="mt-10 grid gap-8 md:grid-cols-3">
+                <li class="reveal">
+                    <span class="grid size-12 place-items-center rounded-2xl bg-highlight text-lg font-extrabold text-on-highlight" aria-hidden="true">1</span>
+                    <h3 class="mt-4 text-lg font-semibold">Answer four questions</h3>
+                    <p class="mt-2 text-muted">Goal, experience, training days and equipment. Or build the plan yourself.</p>
+                </li>
+                <li class="reveal">
+                    <span class="grid size-12 place-items-center rounded-2xl bg-highlight text-lg font-extrabold text-on-highlight" aria-hidden="true">2</span>
+                    <h3 class="mt-4 text-lg font-semibold">Log your sets</h3>
+                    <p class="mt-2 text-muted">Open today's workout on your phone, tick each set and let the rest timer count down.</p>
+                </li>
+                <li class="reveal">
+                    <span class="grid size-12 place-items-center rounded-2xl bg-highlight text-lg font-extrabold text-on-highlight" aria-hidden="true">3</span>
+                    <h3 class="mt-4 text-lg font-semibold">Check the heatmap and progress</h3>
+                    <p class="mt-2 text-muted">See which muscles need more work, follow the weight suggestions and watch your charts climb.</p>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <section class="reveal mx-auto max-w-6xl px-4 py-16 sm:py-24" aria-labelledby="screens-heading">
         <h2 id="screens-heading" class="text-2xl font-extrabold tracking-tight">Made for your phone in the gym</h2>
         <p class="mt-2 max-w-xl text-muted">Real screens from RepUp: log a set with one tap, see your weekly plan, and watch your strength go up.</p>
         <ul class="mt-8 grid gap-8 sm:grid-cols-3">
@@ -46,9 +121,9 @@
             <li>
                 <figure>
                     <img th:src="@{/img/screen-program.webp}" width="540" height="1110" loading="lazy"
-                         alt="Programme screen: Upper/Lower plan with exercises, sets, reps and rest for each day"
+                         alt="Programme screen: Upper/Lower plan with a body heatmap showing weekly sets for each muscle"
                          class="mx-auto w-full max-w-60 rounded-3xl border-4 border-border shadow-sm">
-                    <figcaption class="mt-3 text-center text-sm text-muted">A weekly plan built from four answers</figcaption>
+                    <figcaption class="mt-3 text-center text-sm text-muted">Your plan and its muscle heatmap</figcaption>
                 </figure>
             </li>
             <li>
@@ -60,8 +135,18 @@
                 </figure>
             </li>
         </ul>
-        <p class="mt-10 text-center"><a th:href="@{/register}" class="btn-primary">Get started free</a></p>
+        
     </section>
+
+    <section class="px-4 pb-16 sm:pb-24" aria-labelledby="cta-heading">
+        <div class="reveal hero relative isolate mx-auto max-w-6xl overflow-hidden rounded-3xl bg-navy px-6 py-14 text-center text-white">
+            <div class="hero-glow" aria-hidden="true"></div>
+            <h2 id="cta-heading" class="text-3xl font-extrabold tracking-tight sm:text-4xl">Your next workout is already planned.</h2>
+            <p class="mx-auto mt-3 max-w-xl text-[#C9D6EE]">Create a free account and get your programme in under a minute.</p>
+            <p class="mt-8"><a th:href="@{/register}" class="btn-highlight px-6 text-base">Get started free</a></p>
+        </div>
+    </section>
+    <script th:src="@{/js/landing.js}" defer></script>
 </main>
 </body>
 </html>
