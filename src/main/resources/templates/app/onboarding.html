@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(title='Set up your programme | RepUp', description='Answer four questions to get your training programme.', content=~{::main})}">
+<body>
+<main class="mx-auto max-w-2xl px-4 py-10">
+    <h1 class="text-3xl font-extrabold tracking-tight" th:text="${redo} ? 'Change your programme' : 'Let’s build your programme'">Let’s build your programme</h1>
+    <p class="mt-2 text-muted" th:if="${redo}">Your current programme will be archived and a new one created. Your workout history is kept.</p>
+    <p class="mt-2 text-muted" th:unless="${redo}">Four quick questions. You can change your answers later in Settings.</p>
+
+    <!-- Works as one long form without JavaScript; onboarding.js turns it into steps. -->
+    <form th:action="@{/app/onboarding}" th:object="${form}" method="post" class="mt-8 space-y-8" id="onboarding" novalidate>
+        <p id="step-status" class="text-sm font-semibold text-muted" aria-live="polite"></p>
+
+        <fieldset class="step card" th:attr="aria-describedby=${#fields.hasErrors('goal')} ? 'goal-error'">
+            <legend class="float-left mb-4 w-full text-lg font-semibold">1. What is your main goal?</legend>
+            <div class="clear-both grid gap-3 sm:grid-cols-2">
+                <label th:each="g : ${goals}" class="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-border p-4 has-checked:border-accent has-checked:bg-accent-soft">
+                    <input type="radio" th:field="*{goal}" th:value="${g}" class="size-4 accent-accent" required>
+                    <span class="font-medium" th:text="${g.label}">Build muscle</span>
+                </label>
+            </div>
+            <p th:if="${#fields.hasErrors('goal')}" id="goal-error" class="field-error" th:errors="*{goal}">Error</p>
+        </fieldset>
+
+        <fieldset class="step card">
+            <legend class="float-left mb-4 w-full text-lg font-semibold">2. How experienced are you?</legend>
+            <div class="clear-both grid gap-3">
+                <label th:each="l : ${levels}" class="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-border p-4 has-checked:border-accent has-checked:bg-accent-soft">
+                    <input type="radio" th:field="*{level}" th:value="${l}" class="size-4 accent-accent" required>
+                    <span><span class="block font-medium" th:text="${l.label}">Beginner</span>
+                        <span class="block text-sm text-muted" th:text="${l.hint}">hint</span></span>
+                </label>
+            </div>
+            <p th:if="${#fields.hasErrors('level')}" class="field-error" th:errors="*{level}">Error</p>
+        </fieldset>
+
+        <fieldset class="step card">
+            <legend class="float-left mb-4 w-full text-lg font-semibold">3. How many days a week can you train?</legend>
+            <div class="clear-both grid grid-cols-5 gap-2">
+                <label th:each="d : ${dayOptions}" class="flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-border p-3 text-lg font-semibold has-checked:border-accent has-checked:bg-accent-soft has-focus-visible:outline-2 has-focus-visible:outline-accent">
+                    <input type="radio" th:field="*{daysPerWeek}" th:value="${d}" class="sr-only" required>
+                    <span th:text="${d}">3</span>
+                </label>
+            </div>
+            <p th:if="${#fields.hasErrors('daysPerWeek')}" class="field-error" th:errors="*{daysPerWeek}">Error</p>
+        </fieldset>
+
+        <fieldset class="step card">
+            <legend class="float-left mb-4 w-full text-lg font-semibold">4. Where do you train?</legend>
+            <div class="clear-both grid gap-3">
+                <label th:each="a : ${accessOptions}" class="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-border p-4 has-checked:border-accent has-checked:bg-accent-soft">
+                    <input type="radio" th:field="*{equipmentAccess}" th:value="${a}" class="size-4 accent-accent" required>
+                    <span><span class="block font-medium" th:text="${a.label}">Full gym</span>
+                        <span class="block text-sm text-muted" th:text="${a.hint}">hint</span></span>
+                </label>
+            </div>
+            <p th:if="${#fields.hasErrors('equipmentAccess')}" class="field-error" th:errors="*{equipmentAccess}">Error</p>
+        </fieldset>
+
+        <div class="flex flex-wrap gap-3">
+            <button type="button" id="step-back" class="btn-secondary" hidden>Back</button>
+            <button type="button" id="step-next" class="btn-primary" hidden>Next</button>
+            <button type="submit" id="step-submit" class="btn-primary">Create my programme</button>
+        </div>
+    </form>
+    <script th:src="@{/js/onboarding.js}" defer></script>
+</main>
+</body>
+</html>

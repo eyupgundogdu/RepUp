@@ -40,6 +40,9 @@ class AuthControllerTest {
     private UserService userService;
 
     @MockitoBean
+    private com.repup.service.ProgramService programService;
+
+    @MockitoBean
     private UserDetailsService userDetailsService;
 
     @Test

@@ -11,6 +11,7 @@ import com.repup.repository.EquipmentRepository;
 import com.repup.repository.ExerciseCategoryRepository;
 import com.repup.repository.ExerciseRepository;
 import com.repup.repository.MuscleRepository;
+import com.repup.service.LibraryLinkService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -50,6 +51,7 @@ public class WgerSyncService {
     private final MuscleRepository muscles;
     private final EquipmentRepository equipment;
     private final ExerciseCategoryRepository categories;
+    private final LibraryLinkService libraryLinks;
     private final boolean syncOnStartup;
     private final String baseUrl;
     private final AtomicBoolean running = new AtomicBoolean(false);
@@ -57,6 +59,7 @@ public class WgerSyncService {
     public WgerSyncService(RestClient.Builder builder, ObjectMapper json, TransactionTemplate tx,
                            ExerciseRepository exercises, MuscleRepository muscles,
                            EquipmentRepository equipment, ExerciseCategoryRepository categories,
+                           LibraryLinkService libraryLinks,
                            @Value("${app.wger.base-url:https://wger.de/api/v2}") String baseUrl,
                            @Value("${app.wger.sync-on-startup:true}") boolean syncOnStartup) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
@@ -72,6 +75,7 @@ public class WgerSyncService {
         this.muscles = muscles;
         this.equipment = equipment;
         this.categories = categories;
+        this.libraryLinks = libraryLinks;
         this.baseUrl = baseUrl;
         this.syncOnStartup = syncOnStartup;
     }
@@ -83,6 +87,8 @@ public class WgerSyncService {
         if (syncOnStartup && exercises.count() == 0) {
             log.info("Exercise table is empty, starting wger sync");
             syncAll();
+        } else if (exercises.count() > 0) {
+            libraryLinks.linkUnmatched(); // catalogue rows added by a newer migration get linked too
         }
     }
 
@@ -121,6 +127,7 @@ public class WgerSyncService {
                 }
             }
             log.info("wger sync finished: {} exercises saved, {} skipped (no English name)", saved, skipped);
+            libraryLinks.linkUnmatched();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (Exception e) {

@@ -145,3 +145,15 @@ Every significant technical choice, with its reasoning. This file is the main so
 - Alternatives considered: no caching; short max-age.
 - Why: repeat visits load instantly and Lighthouse rewards it; the hash changes whenever the file changes, so users never get an old stylesheet.
 - Trade-offs: fonts and images are not hashed, so changing them would need a new file name.
+
+## Own curated exercise catalogue for the generator (instead of exercise_pattern keyed by wger ids)
+- Decision: `training_exercise` holds 55 hand-picked exercises with movement pattern, equipment fit, minimum level and load increment. Programmes point to these rows. After each wger sync, `LibraryLinkService` links each one to a wger library page by trying a list of candidate names.
+- Alternatives considered: the original plan, a `exercise_pattern` table that refers to wger exercises by `wger_id`.
+- Why: the generator then works even if wger is down or has renumbered exercises (NFR-6), the seed can be written and tested without network access, and the catalogue uses familiar names ("Barbell Back Squat") instead of whatever a wger contributor typed.
+- Trade-offs: a catalogue exercise with no matching wger name has no "how to" link; the name list may need tuning after looking at the live library.
+
+## Rule-based, deterministic programme generator
+- Decision: `ProgramGenerator` is a plain Java class with fixed rules from SPEC §8 (split by days, pattern slots, avoid repeats within the week, trim by level, reps/rest by goal). No randomness, no AI.
+- Alternatives considered: random selection; asking an AI model to write the programme.
+- Why: the same answers always give the same programme, so it can be unit-tested (18 tests) and explained step by step at the defence; the rules follow common strength-training guidelines.
+- Trade-offs: less variety than a random or AI approach; the user cannot yet swap single exercises (FR-18, should-have).

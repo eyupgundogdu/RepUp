@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(title='My programme | RepUp', description='Your weekly training programme.', content=~{::main})}">
+<body>
+<main class="mx-auto max-w-5xl px-4 py-10">
+    <div th:if="${param.created}" class="alert mb-6" role="status">Your new programme is ready. Train the days in order, with at least one rest day between hard sessions.</div>
+
+    <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-extrabold tracking-tight" th:text="${program.name}">Upper/Lower – Muscle</h1>
+            <p class="mt-2 text-muted">
+                <span th:text="${program.goal}">Build muscle</span> ·
+                <span th:text="${program.level}">Beginner</span> ·
+                <span th:text="${program.days.size()} + ' days a week'">4 days</span> ·
+                <span th:text="${program.equipment}">Full gym</span>
+            </p>
+        </div>
+        <a th:href="@{/app/onboarding}" class="btn-secondary">Change programme</a>
+    </div>
+
+    <div class="mt-8 grid gap-6 lg:grid-cols-2">
+        <section th:each="day, stat : ${program.days}" class="card" th:attr="aria-labelledby='day-' + ${day.id}">
+            <h2 th:id="'day-' + ${day.id}" class="text-lg font-semibold">
+                <span class="text-sm font-medium text-muted" th:text="'Day ' + ${stat.count} + ' · '">Day 1 ·</span>
+                <span th:text="${day.name}">Upper A</span>
+            </h2>
+            <table class="mt-4 w-full text-left text-sm">
+                <caption class="sr-only" th:text="${day.name} + ' exercises'">Exercises</caption>
+                <thead class="text-muted">
+                <tr><th scope="col" class="py-2 font-medium">Exercise</th>
+                    <th scope="col" class="whitespace-nowrap py-2 text-right font-medium">Sets × reps</th>
+                    <th scope="col" class="py-2 pl-3 text-right font-medium">Rest</th></tr>
+                </thead>
+                <tbody class="divide-y divide-border">
+                <tr th:each="ex : ${day.exercises}">
+                    <td class="py-2 pr-2">
+                        <a th:if="${ex.librarySlug}" th:href="@{/exercises/{s}(s=${ex.librarySlug})}" th:text="${ex.name}">Bench press</a>
+                        <span th:unless="${ex.librarySlug}" th:text="${ex.name}">Bench press</span>
+                    </td>
+                    <td class="whitespace-nowrap py-2 text-right font-medium" th:text="${ex.sets} + ' × ' + ${ex.reps()}">3 × 8–12</td>
+                    <td class="whitespace-nowrap py-2 pl-3 text-right text-muted" th:text="${ex.rest()}">90 s</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+</main>
+</body>
+</html>

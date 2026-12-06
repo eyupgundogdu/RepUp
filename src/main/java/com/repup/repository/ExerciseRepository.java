@@ -17,6 +17,9 @@ public interface ExerciseRepository extends JpaRepository<Exercise, Long> {
 
     boolean existsBySlug(String slug);
 
+    /** Used to link our curated catalogue to the wger library by exercise name. */
+    Optional<Exercise> findFirstByNameIgnoreCaseOrderByIdAsc(String name);
+
     @EntityGraph(attributePaths = {"category", "equipment"})
     Optional<Exercise> findBySlug(String slug);
 

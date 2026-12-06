@@ -148,10 +148,10 @@ All tables have `id BIGSERIAL PK`, plus `created_at`/`updated_at` where useful. 
 | `exercise` | `wger_id` (unique), `slug` (unique), `name`, `description_html` (sanitised), `category_id`, `image_url`, `last_synced_at` |
 | `exercise_muscle` | `exercise_id`, `muscle_id`, `is_primary` |
 | `exercise_equipment` | `exercise_id`, `equipment_id` |
-| `exercise_pattern` | `exercise_id` (unique), `pattern` (see §8), `is_compound`, `min_level`, `equipment_access` set it fits, `load_increment_kg` (curated subset used by the generator) |
+| `training_exercise` | `slug` (unique), `name`, `pattern` (see §8), `is_compound`, `min_level`, `fits_full_gym`/`fits_dumbbells`/`fits_bodyweight`, `load_increment_kg`, `sort_order`, `wger_names`, `exercise_id` (nullable link to the wger library). Curated catalogue used by the generator (replaces the planned `exercise_pattern`, see DECISIONS.md) |
 | `program` | `user_id`, `name`, `split_type`, `goal`, `level`, `active`, `archived_at` |
 | `program_day` | `program_id`, `day_index`, `name` (e.g. "Upper A") |
-| `program_exercise` | `program_day_id`, `exercise_id`, `position`, `sets`, `rep_min`, `rep_max`, `rest_seconds` |
+| `program_exercise` | `program_day_id`, `training_exercise_id`, `position`, `sets`, `rep_min`, `rep_max`, `rest_seconds` |
 | `workout_session` | `user_id`, `program_day_id` (nullable), `started_at`, `finished_at`, `notes` |
 | `workout_set` | `session_id`, `exercise_id`, `set_number`, `weight_kg NUMERIC(6,2)`, `reps`, `completed_at` |
 
@@ -161,7 +161,7 @@ Indexes: `exercise(slug)`, `workout_set(session_id)`, `workout_session(user_id, 
 
 Implemented in `ProgramGenerator` as pure Java so it can be unit-tested without a DB.
 
-**Curated exercise set.** wger exercises do not carry "movement pattern" information, so the generator uses a curated subset (~50 exercises) tagged in `exercise_pattern` (seeded by a Flyway migration that refers to exercises by `wger_id`; look up the real IDs during implementation). The public library still shows all wger exercises.
+**Curated exercise set.** wger exercises do not carry "movement pattern" information, so the generator uses our own curated catalogue of 55 exercises in `training_exercise` (seeded by `V3__programs.sql`). It does not depend on wger ids: after each sync, `LibraryLinkService` links each entry to a wger library page by matching candidate names (`wger_names`), so programmes work even when wger is unreachable. The public library still shows all wger exercises.
 
 Movement patterns: `SQUAT`, `HINGE`, `LUNGE`, `HORIZONTAL_PUSH`, `VERTICAL_PUSH`, `HORIZONTAL_PULL`, `VERTICAL_PULL`, `CHEST_ISO`, `SHOULDER_ISO`, `BICEPS`, `TRICEPS`, `QUADS_ISO`, `HAMSTRINGS_ISO`, `CALVES`, `CORE`.
 
