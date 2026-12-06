@@ -7,12 +7,26 @@
 <body>
 <main class="mx-auto max-w-5xl px-4 py-16 sm:py-24">
     <h1 class="max-w-2xl text-4xl font-extrabold tracking-tight sm:text-5xl">Train with a plan. Log every set. Get stronger.</h1>
-    <p class="mt-4 max-w-xl text-lg text-muted">RepUp builds a strength programme around your goal, schedule and equipment, then suggests the weight for your next set. Coming soon.</p>
+    <p class="mt-4 max-w-xl text-lg text-muted">RepUp builds a strength programme around your goal, schedule and equipment, then suggests the weight for your next set.</p>
+    <p class="mt-8 flex flex-wrap gap-3">
+        <a th:href="@{/register}" class="btn-primary">Create a free account</a>
+        <a th:href="@{/exercises}" class="btn-secondary">Browse the exercise library</a>
+    </p>
 
-    <section class="mt-12 rounded-2xl border border-border bg-surface p-6" aria-labelledby="tokens-heading">
-        <h2 id="tokens-heading" class="text-lg font-semibold">Design tokens preview</h2>
-        <a href="#" class="mt-4 inline-flex min-h-11 items-center rounded-xl bg-accent px-5 font-semibold text-on-accent no-underline hover:bg-accent-hover hover:no-underline">Primary button</a>
-        <p class="mt-4 rounded-lg bg-accent-soft px-3 py-2">Completed set row</p>
+    <section class="mt-16 grid gap-4 sm:grid-cols-3" aria-labelledby="features-heading">
+        <h2 id="features-heading" class="sr-only">What RepUp does</h2>
+        <article class="card">
+            <h3 class="font-semibold">A plan that fits you</h3>
+            <p class="mt-2 text-sm text-muted">Answer four questions: goal, experience, days per week and equipment. RepUp builds your weekly programme.</p>
+        </article>
+        <article class="card">
+            <h3 class="font-semibold">Log sets in the gym</h3>
+            <p class="mt-2 text-sm text-muted">Tick off each set on your phone. A rest timer starts automatically.</p>
+        </article>
+        <article class="card">
+            <h3 class="font-semibold">Progress every week</h3>
+            <p class="mt-2 text-sm text-muted">Hit the top of your rep range and RepUp suggests a heavier weight next time.</p>
+        </article>
     </section>
 </main>
 </body>

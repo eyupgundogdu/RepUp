@@ -12,6 +12,14 @@
     <meta name="description" th:content="${description}">
     <link rel="canonical" th:href="${canonicalUrl}">
     <meta th:if="${noindex}" name="robots" content="noindex, nofollow">
+    <!-- Open Graph / Twitter: how the page looks when its link is shared in chats and social media -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="RepUp">
+    <meta property="og:title" th:content="${title}">
+    <meta property="og:description" th:content="${description}">
+    <meta property="og:url" th:content="${canonicalUrl}">
+    <meta property="og:image" th:content="${ogImage != null ? ogImage : baseUrl + '/og-image.png'}">
+    <meta name="twitter:card" content="summary_large_image">
     <meta th:if="${_csrf != null}" name="_csrf" th:content="${_csrf.token}">
     <meta th:if="${_csrf != null}" name="_csrf_header" th:content="${_csrf.headerName}">
     <!-- Applies the saved or OS theme before first paint, so the page never flashes the wrong theme.
@@ -30,6 +38,8 @@
           "logo": [[${baseUrl + '/favicon.svg'}]]
         }
     </script>
+    <!-- Page-specific JSON-LD, built as a Java Map in the controller; Thymeleaf turns it into escaped JSON. -->
+    <script th:if="${structuredData != null}" type="application/ld+json" th:inline="javascript">[[${structuredData}]]</script>
 </head>
 <body class="flex min-h-screen flex-col">
 <a href="#main" class="sr-only rounded-lg bg-accent px-4 py-2 text-on-accent focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50">Skip to content</a>

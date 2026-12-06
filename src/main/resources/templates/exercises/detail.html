@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(
-          title=${exercise.name + ' – how to do it, muscles worked | RepUp'},
+          title=${exercise.name + ': muscles worked & how to do it | RepUp'},
           description=${'How to do the ' + exercise.name + ': muscles worked'
               + (exercise.primaryMuscles.isEmpty() ? '' : ' (' + #strings.listJoin(exercise.primaryMuscles, ', ') + ')')
               + ', equipment needed and similar exercises.'},
@@ -19,7 +19,7 @@
     <div class="mt-6 grid gap-6 md:grid-cols-3">
         <article class="card md:col-span-2">
             <img th:if="${exercise.imageUrl}" th:src="${exercise.imageUrl}" th:alt="${'Illustration of the ' + exercise.name}"
-                 class="mx-auto mb-4 max-h-72 rounded-lg bg-white object-contain">
+                 width="480" height="320" class="mx-auto mb-4 h-auto max-h-72 w-auto rounded-lg bg-white object-contain">
             <h2 class="text-lg font-semibold">How to do it</h2>
             <!-- th:utext is safe here only because the HTML was cleaned with jsoup when it was saved. -->
             <div th:if="${exercise.descriptionHtml}" class="rich-text" th:utext="${exercise.descriptionHtml}"></div>

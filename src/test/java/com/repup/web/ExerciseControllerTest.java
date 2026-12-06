@@ -74,11 +74,13 @@ class ExerciseControllerTest {
 
         mockMvc.perform(get("/exercises/bench-press"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("<title>Bench Press – how to do it, muscles worked | RepUp</title>")))
+                .andExpect(content().string(containsString("<title>Bench Press: muscles worked &amp; how to do it | RepUp</title>")))
                 .andExpect(content().string(containsString("muscles worked (Chest)")))
                 .andExpect(content().string(containsString("<p>Lie on the bench.</p>")))
                 .andExpect(content().string(containsString("Barbell, Bench")))
-                .andExpect(content().string(containsString("wger.de")));
+                .andExpect(content().string(containsString("wger.de")))
+                .andExpect(content().string(containsString("\"@type\":\"BreadcrumbList\"")))
+                .andExpect(content().string(containsString("\"name\":\"Bench Press\"")));
     }
 
     @Test

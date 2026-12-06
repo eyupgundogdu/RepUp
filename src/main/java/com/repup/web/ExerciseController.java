@@ -1,5 +1,6 @@
 package com.repup.web;
 
+import com.repup.config.AppProperties;
 import com.repup.dto.ExerciseCard;
 import com.repup.dto.ExerciseDetail;
 import com.repup.service.ExerciseService;
@@ -12,6 +13,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * Public exercise library (SPEC §6). Filters live in the query string (?q=&muscle=&equipment=&page=),
  * so every filtered list has a shareable URL.
@@ -20,9 +24,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class ExerciseController {
 
     private final ExerciseService exerciseService;
+    private final AppProperties appProperties;
 
-    public ExerciseController(ExerciseService exerciseService) {
+    public ExerciseController(ExerciseService exerciseService, AppProperties appProperties) {
         this.exerciseService = exerciseService;
+        this.appProperties = appProperties;
     }
 
     @GetMapping("/exercises")
@@ -47,6 +53,20 @@ public class ExerciseController {
         ExerciseDetail exercise = exerciseService.findDetail(slug)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         model.addAttribute("exercise", exercise);
+        model.addAttribute("ogImage", exercise.imageUrl());
+        // JSON-LD breadcrumb (Home > Exercises > this exercise) so Google can show the path in results.
+        String base = appProperties.baseUrl();
+        model.addAttribute("structuredData", Map.of(
+                "@context", "https://schema.org",
+                "@type", "BreadcrumbList",
+                "itemListElement", List.of(
+                        crumb(1, "Home", base + "/"),
+                        crumb(2, "Exercises", base + "/exercises"),
+                        crumb(3, exercise.name(), base + "/exercises/" + exercise.slug()))));
         return "exercises/detail";
+    }
+
+    private static Map<String, Object> crumb(int position, String name, String url) {
+        return Map.of("@type", "ListItem", "position", position, "name", name, "item", url);
     }
 }

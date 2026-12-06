@@ -47,7 +47,11 @@ class HomeControllerTest {
                 .andExpect(content().string(not(containsString("utm_source"))))
                 .andExpect(content().string(containsString("\"@type\": \"Organization\"")))
                 // Thymeleaf escapes "/" as "\/" inside scripts, which is still valid JSON.
-                .andExpect(content().string(containsString("\"url\": \"https:\\/\\/repup.example\"")));
+                .andExpect(content().string(containsString("\"url\": \"https:\\/\\/repup.example\"")))
+                .andExpect(content().string(containsString("\"@type\":\"WebSite\"")))
+                .andExpect(content().string(containsString("search_term_string")))
+                .andExpect(content().string(containsString("<meta property=\"og:image\" content=\"https://repup.example/og-image.png\">")))
+                .andExpect(content().string(containsString("<meta name=\"twitter:card\" content=\"summary_large_image\">")));
     }
 
     @Test

@@ -133,3 +133,15 @@ Every significant technical choice, with its reasoning. This file is the main so
 - Alternatives considered: client-side filtering with JavaScript; a JSON API.
 - Why: every filtered view has a shareable, bookmarkable URL, works without JavaScript and is crawlable. The canonical URL drops the query, so search engines see one library page.
 - Trade-offs: a full page reload on each filter change.
+
+## Generated sitemap.xml and robots.txt; JSON-LD built from Java maps
+- Decision: `SeoController` builds `robots.txt` and `sitemap.xml` at request time from `APP_BASE_URL` and the exercise table. Page JSON-LD (WebSite + SearchAction on home, BreadcrumbList on exercise pages) is built as a `Map` in the controller and printed by Thymeleaf's JavaScript inlining.
+- Alternatives considered: static files in `static/`; writing JSON-LD by hand in each template.
+- Why: a static sitemap would go stale after every wger sync and would hard-code the domain. Thymeleaf serialises the Map to JSON and escapes it, so an exercise name can never break out of the `<script>` tag.
+- Trade-offs: the sitemap is regenerated on each request (cheap: one small query).
+
+## Long browser caching with content-hashed CSS/JS URLs, plus gzip
+- Decision: static files are sent with `Cache-Control: max-age=1 year`; Spring's resource chain renames CSS/JS to `app-<hash>.css` automatically in `@{...}` links; `server.compression` gzips text responses.
+- Alternatives considered: no caching; short max-age.
+- Why: repeat visits load instantly and Lighthouse rewards it; the hash changes whenever the file changes, so users never get an old stylesheet.
+- Trade-offs: fonts and images are not hashed, so changing them would need a new file name.
