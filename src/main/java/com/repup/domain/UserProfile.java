@@ -40,6 +40,12 @@ public class UserProfile {
     @Column(nullable = false)
     private String theme = "SYSTEM";
 
+    @Column(name = "rest_compound_seconds")
+    private Short restCompoundSeconds;
+
+    @Column(name = "rest_isolation_seconds")
+    private Short restIsolationSeconds;
+
     @Column(name = "onboarding_completed", nullable = false)
     private boolean onboardingCompleted;
 
@@ -59,6 +65,21 @@ public class UserProfile {
     }
 
     public void setTheme(String theme) { this.theme = theme; }
+
+    /** FR-17: the user's own rest times; null keeps the programme default. */
+    public void setRestTimes(Integer compoundSeconds, Integer isolationSeconds) {
+        this.restCompoundSeconds = compoundSeconds == null ? null : compoundSeconds.shortValue();
+        this.restIsolationSeconds = isolationSeconds == null ? null : isolationSeconds.shortValue();
+    }
+
+    public Integer getRestCompoundSeconds() { return restCompoundSeconds == null ? null : restCompoundSeconds.intValue(); }
+    public Integer getRestIsolationSeconds() { return restIsolationSeconds == null ? null : restIsolationSeconds.intValue(); }
+
+    /** The user's rest time if set, otherwise the programme's default. */
+    public int restFor(boolean compound, int programmeDefault) {
+        Integer own = compound ? getRestCompoundSeconds() : getRestIsolationSeconds();
+        return own == null ? programmeDefault : own;
+    }
 
     public Long getId() { return id; }
     public AppUser getUser() { return user; }

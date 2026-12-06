@@ -1,5 +1,8 @@
 package com.repup.web;
 
+import com.repup.dto.RestForm;
+import com.repup.service.ProgramService;
+
 import com.repup.domain.AppUser;
 import com.repup.dto.PasswordForm;
 import com.repup.dto.ProfileForm;
@@ -25,9 +28,17 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class SettingsController {
 
     private final UserService userService;
+    private final ProgramService programService;
 
-    public SettingsController(UserService userService) {
+    public SettingsController(UserService userService, ProgramService programService) {
         this.userService = userService;
+        this.programService = programService;
+    }
+
+    /** Values shared by every render of the settings page. */
+    private void addPageData(AppUser user, Model model) {
+        model.addAttribute("restForm", programService.restTimes(user.getId()));
+        model.addAttribute("restChoices", RestForm.CHOICES);
     }
 
     @GetMapping("/app/settings")
@@ -35,6 +46,7 @@ public class SettingsController {
         AppUser user = userService.getByEmail(auth.getName());
         model.addAttribute("profileForm", new ProfileForm(user.getDisplayName(), userService.theme(user.getId())));
         model.addAttribute("passwordForm", PasswordForm.empty());
+        addPageData(user, model);
         return "app/settings";
     }
 
@@ -43,6 +55,7 @@ public class SettingsController {
                               Authentication auth, Model model, RedirectAttributes redirect) {
         if (result.hasErrors()) {
             model.addAttribute("passwordForm", PasswordForm.empty());
+            addPageData(userService.getByEmail(auth.getName()), model);
             return "app/settings";
         }
         userService.updateProfile(auth.getName(), form.displayName(), form.theme());
@@ -60,9 +73,20 @@ public class SettingsController {
         if (result.hasErrors()) {
             AppUser user = userService.getByEmail(auth.getName());
             model.addAttribute("profileForm", new ProfileForm(user.getDisplayName(), userService.theme(user.getId())));
+            addPageData(user, model);
             return "app/settings";
         }
         redirect.addFlashAttribute("saved", "Your password was changed.");
+        return "redirect:/app/settings";
+    }
+
+    @PostMapping("/app/settings/rest")
+    public String saveRestTimes(@ModelAttribute RestForm form, Authentication auth, RedirectAttributes redirect) {
+        if (!form.isValid()) {
+            throw new org.springframework.web.server.ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        programService.updateRestTimes(userService.getByEmail(auth.getName()).getId(), form);
+        redirect.addFlashAttribute("saved", "Your rest times were saved and applied to your programme.");
         return "redirect:/app/settings";
     }
 

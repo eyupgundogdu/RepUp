@@ -34,6 +34,7 @@ public class SeoController {
                 Allow: /
                 Disallow: /app/
                 Disallow: /api/
+                Disallow: /admin
 
                 Sitemap: %s/sitemap.xml
                 """.formatted(appProperties.baseUrl());

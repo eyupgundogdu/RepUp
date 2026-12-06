@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(title='Admin | RepUp', description='RepUp administration.', content=~{::main})}">
+<body>
+<main class="mx-auto max-w-2xl px-4 py-10">
+    <h1 class="text-3xl font-extrabold tracking-tight">Admin</h1>
+    <p th:if="${message}" class="alert mt-4" role="status" th:text="${message}">Sync started.</p>
+    <section class="card mt-6" aria-labelledby="sync-heading">
+        <h2 id="sync-heading" class="text-lg font-semibold">wger exercise library</h2>
+        <p class="mt-2 text-sm text-muted">The library syncs automatically on first start and every Monday at 03:00. Use the button to sync now.</p>
+        <p class="mt-4" th:text="${status}">Last sync: 1 Dec 2026, 03:00 UTC, 979 exercises saved.</p>
+        <form th:action="@{/admin/wger-sync}" method="post" class="mt-4">
+            <button type="submit" class="btn-primary" th:disabled="${running}">Sync now</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

@@ -142,7 +142,7 @@ public class ProgramGenerator {
     }
 
     /** Rest: strength 180 s / 120 s, muscle 90 s / 60 s (compound / isolation). */
-    static int restSeconds(Goal goal, boolean compound) {
+    public static int restSeconds(Goal goal, boolean compound) {
         if (goal == Goal.STRENGTH) return compound ? 180 : 120;
         return compound ? 90 : 60;
     }

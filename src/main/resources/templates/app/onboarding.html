@@ -22,7 +22,7 @@
             <p th:if="${#fields.hasErrors('goal')}" id="goal-error" class="field-error" th:errors="*{goal}">Error</p>
         </fieldset>
 
-        <fieldset class="step card">
+        <fieldset class="step card" th:attr="aria-describedby=${#fields.hasErrors('level')} ? 'level-error'">
             <legend class="float-left mb-4 w-full text-lg font-semibold">2. How experienced are you?</legend>
             <div class="clear-both grid gap-3">
                 <label th:each="l : ${levels}" class="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-border p-4 has-checked:border-accent has-checked:bg-accent-soft">
@@ -31,10 +31,10 @@
                         <span class="block text-sm text-muted" th:text="${l.hint}">hint</span></span>
                 </label>
             </div>
-            <p th:if="${#fields.hasErrors('level')}" class="field-error" th:errors="*{level}">Error</p>
+            <p th:if="${#fields.hasErrors('level')}" id="level-error" class="field-error" th:errors="*{level}">Error</p>
         </fieldset>
 
-        <fieldset class="step card">
+        <fieldset class="step card" th:attr="aria-describedby=${#fields.hasErrors('daysPerWeek')} ? 'daysPerWeek-error'">
             <legend class="float-left mb-4 w-full text-lg font-semibold">3. How many days a week can you train?</legend>
             <div class="clear-both grid grid-cols-5 gap-2">
                 <label th:each="d : ${dayOptions}" class="flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-border p-3 text-lg font-semibold has-checked:border-accent has-checked:bg-accent-soft has-focus-visible:outline-2 has-focus-visible:outline-accent">
@@ -42,10 +42,10 @@
                     <span th:text="${d}">3</span>
                 </label>
             </div>
-            <p th:if="${#fields.hasErrors('daysPerWeek')}" class="field-error" th:errors="*{daysPerWeek}">Error</p>
+            <p th:if="${#fields.hasErrors('daysPerWeek')}" id="daysPerWeek-error" class="field-error" th:errors="*{daysPerWeek}">Error</p>
         </fieldset>
 
-        <fieldset class="step card">
+        <fieldset class="step card" th:attr="aria-describedby=${#fields.hasErrors('equipmentAccess')} ? 'equipmentAccess-error'">
             <legend class="float-left mb-4 w-full text-lg font-semibold">4. Where do you train?</legend>
             <div class="clear-both grid gap-3">
                 <label th:each="a : ${accessOptions}" class="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-border p-4 has-checked:border-accent has-checked:bg-accent-soft">
@@ -54,7 +54,7 @@
                         <span class="block text-sm text-muted" th:text="${a.hint}">hint</span></span>
                 </label>
             </div>
-            <p th:if="${#fields.hasErrors('equipmentAccess')}" class="field-error" th:errors="*{equipmentAccess}">Error</p>
+            <p th:if="${#fields.hasErrors('equipmentAccess')}" id="equipmentAccess-error" class="field-error" th:errors="*{equipmentAccess}">Error</p>
         </fieldset>
 
         <div class="flex flex-wrap gap-3">

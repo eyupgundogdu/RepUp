@@ -38,7 +38,7 @@ public class SeoModelAdvice {
     @ModelAttribute("noindex")
     public boolean noindex(HttpServletRequest request) {
         String path = request.getRequestURI();
-        return path.startsWith("/app") || path.equals("/login") || path.equals("/register") || path.equals("/error");
+        return path.startsWith("/app") || path.startsWith("/admin") || path.equals("/login") || path.equals("/register") || path.equals("/error");
     }
 
     @ModelAttribute("loggedIn")

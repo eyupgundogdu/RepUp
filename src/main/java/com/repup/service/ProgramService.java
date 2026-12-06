@@ -83,10 +83,32 @@ public class ProgramService {
         for (GeneratedProgram.Day d : generated.days()) {
             ProgramDay day = program.addDay(dayIndex++, d.name());
             for (GeneratedProgram.Slot s : d.exercises()) {
-                day.addExercise(byId.get(s.catalogueId()), s.sets(), s.repMin(), s.repMax(), s.restSeconds());
+                day.addExercise(byId.get(s.catalogueId()), s.sets(), s.repMin(), s.repMax(),
+                        profile.restFor(s.compound(), s.restSeconds()));
             }
         }
         return programs.save(program);
+    }
+
+    @Transactional(readOnly = true)
+    public com.repup.dto.RestForm restTimes(Long userId) {
+        return profiles.findByUserId(userId)
+                .map(p -> new com.repup.dto.RestForm(p.getRestCompoundSeconds(), p.getRestIsolationSeconds()))
+                .orElse(new com.repup.dto.RestForm(null, null));
+    }
+
+    /**
+     * FR-17: saves the user's default rest times and applies them to the active programme at once.
+     * "Programme default" (null) puts back the rest time for the user's goal.
+     */
+    @Transactional
+    public void updateRestTimes(Long userId, com.repup.dto.RestForm form) {
+        UserProfile profile = profiles.findByUserId(userId).orElseThrow(NotFoundException::new);
+        profile.setRestTimes(form.compoundSeconds(), form.isolationSeconds());
+        programs.findByUserIdAndActiveTrue(userId).ifPresent(p -> p.getDays().forEach(d -> d.getExercises().forEach(pe -> {
+            boolean compound = pe.getExercise().isCompound();
+            pe.changeRestSeconds(profile.restFor(compound, ProgramGenerator.restSeconds(p.getGoal(), compound)));
+        })));
     }
 
     @Transactional(readOnly = true)

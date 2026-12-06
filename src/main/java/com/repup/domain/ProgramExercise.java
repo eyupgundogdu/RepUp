@@ -68,4 +68,6 @@ public class ProgramExercise {
     public int getRepMin() { return repMin; }
     public int getRepMax() { return repMax; }
     public int getRestSeconds() { return restSeconds; }
+
+    public void changeRestSeconds(int seconds) { this.restSeconds = (short) seconds; }
 }

@@ -105,6 +105,22 @@ public class WgerSyncService {
         syncAll();
     }
 
+    /** Admin button: runs the same sync in the background so the request returns at once. */
+    @Async
+    public void syncInBackground() {
+        syncAll();
+    }
+
+    public boolean isRunning() {
+        return running.get();
+    }
+
+    /** When the last sync finished and how many exercises it saved; empty if none has finished. */
+    public Optional<java.util.Map<String, Object>> lastRun() {
+        return jdbc.queryForList("select finished_at, saved from wger_sync_run order by finished_at desc limit 1")
+                .stream().findFirst();
+    }
+
     /** Pages through the whole wger list. Returns how many exercises were saved. */
     public int syncAll() {
         if (!running.compareAndSet(false, true)) {

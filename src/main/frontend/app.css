@@ -116,3 +116,8 @@
   .set-row.is-done td { @apply bg-accent-soft; }
   .set-row.is-done .done-btn { @apply border-accent bg-accent text-on-accent; }
 }
+
+/* Keep the footer visible above the phone bottom tab bar (app/nav.html). */
+@media (width < 40rem) {
+  body:has(.bottom-tabs) > footer { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+}
