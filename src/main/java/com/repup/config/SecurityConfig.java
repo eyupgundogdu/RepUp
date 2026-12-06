@@ -38,6 +38,7 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http,
                                             UserDetailsService userDetailsService,
+                                            com.repup.service.LoginAttemptService loginAttempts,
                                             @Value("${app.remember-me-key}") String rememberMeKey) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
@@ -47,9 +48,23 @@ public class SecurityConfig {
                 .formLogin(form -> form
                         .loginPage("/login")
                         .usernameParameter("email")
-                        .defaultSuccessUrl("/app", false)
-                        .failureUrl("/login?error")
+                        .successHandler(successHandler(loginAttempts))
+                        .failureHandler((request, response, exception) -> {
+                            loginAttempts.loginFailed(request.getParameter("email"));
+                            response.sendRedirect(request.getContextPath() + "/login?error");
+                        })
                         .permitAll())
+                // Blocked emails are stopped before the password is even checked (login rate limit).
+                .addFilterBefore((servletRequest, servletResponse, chain) -> {
+                    var request = (jakarta.servlet.http.HttpServletRequest) servletRequest;
+                    var response = (jakarta.servlet.http.HttpServletResponse) servletResponse;
+                    if ("POST".equals(request.getMethod()) && (request.getContextPath() + "/login").equals(request.getRequestURI())
+                            && loginAttempts.isBlocked(request.getParameter("email"))) {
+                        response.sendRedirect(request.getContextPath() + "/login?locked");
+                        return;
+                    }
+                    chain.doFilter(servletRequest, servletResponse);
+                }, org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class)
                 .logout(logout -> logout
                         .logoutUrl("/logout")          // POST only, with the CSRF token
                         .logoutSuccessUrl("/?loggedOut")
@@ -64,6 +79,17 @@ public class SecurityConfig {
                         .contentSecurityPolicy(csp -> csp.policyDirectives(CSP))
                         .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)));
         return http.build();
+    }
+
+    /** After a good login: reset the failure counter and go to the page the user wanted (or /app). */
+    private static org.springframework.security.web.authentication.AuthenticationSuccessHandler successHandler(
+            com.repup.service.LoginAttemptService loginAttempts) {
+        var target = new org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler();
+        target.setDefaultTargetUrl("/app");
+        return (request, response, authentication) -> {
+            loginAttempts.loginSucceeded(authentication.getName());
+            target.onAuthenticationSuccess(request, response, authentication);
+        };
     }
 
     /** BCrypt by default, stored with an {bcrypt} prefix so the algorithm can be upgraded later. */

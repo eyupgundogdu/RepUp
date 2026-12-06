@@ -4,6 +4,10 @@ import com.repup.config.AppProperties;
 import com.repup.dto.ExerciseCard;
 import com.repup.dto.ExerciseDetail;
 import com.repup.service.ExerciseService;
+import com.repup.service.HistoryService;
+import com.repup.service.UserService;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -25,10 +29,15 @@ public class ExerciseController {
 
     private final ExerciseService exerciseService;
     private final AppProperties appProperties;
+    private final HistoryService historyService;
+    private final UserService userService;
 
-    public ExerciseController(ExerciseService exerciseService, AppProperties appProperties) {
+    public ExerciseController(ExerciseService exerciseService, AppProperties appProperties,
+                              HistoryService historyService, UserService userService) {
         this.exerciseService = exerciseService;
         this.appProperties = appProperties;
+        this.historyService = historyService;
+        this.userService = userService;
     }
 
     @GetMapping("/exercises")
@@ -49,11 +58,15 @@ public class ExerciseController {
     }
 
     @GetMapping("/exercises/{slug}")
-    public String detail(@PathVariable String slug, Model model) {
+    public String detail(@PathVariable String slug, Authentication authentication, Model model) {
         ExerciseDetail exercise = exerciseService.findDetail(slug)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         model.addAttribute("exercise", exercise);
         model.addAttribute("ogImage", exercise.imageUrl());
+        if (authentication != null && !(authentication instanceof AnonymousAuthenticationToken)) {
+            Long userId = userService.getByEmail(authentication.getName()).getId();
+            historyService.personalBest(userId, slug).ifPresent(best -> model.addAttribute("personalBest", best));
+        }
         // JSON-LD breadcrumb (Home > Exercises > this exercise) so Google can show the path in results.
         String base = appProperties.baseUrl();
         model.addAttribute("structuredData", Map.of(

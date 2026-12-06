@@ -29,7 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest({AuthController.class, AppController.class})
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, com.repup.service.LoginAttemptService.class})
 @TestPropertySource(properties = {"app.base-url=https://repup.example", "app.remember-me-key=test"})
 class AuthControllerTest {
 
@@ -119,5 +119,17 @@ class AuthControllerTest {
                 .andExpect(header().string("Content-Security-Policy", containsString("frame-ancestors 'none'")))
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"))
                 .andExpect(header().string("Referrer-Policy", "strict-origin-when-cross-origin"));
+    }
+
+    @Test
+    void fiveFailedLoginsBlockTheEmail() throws Exception {
+        org.mockito.Mockito.when(userDetailsService.loadUserByUsername(org.mockito.ArgumentMatchers.anyString()))
+                .thenThrow(new org.springframework.security.core.userdetails.UsernameNotFoundException("x"));
+        for (int i = 0; i < 5; i++) {
+            mockMvc.perform(post("/login").with(csrf()).param("email", "victim@example.com").param("password", "guess" + i))
+                    .andExpect(redirectedUrl("/login?error"));
+        }
+        mockMvc.perform(post("/login").with(csrf()).param("email", "victim@example.com").param("password", "guess"))
+                .andExpect(redirectedUrl("/login?locked"));
     }
 }

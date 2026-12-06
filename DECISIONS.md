@@ -184,3 +184,9 @@ Every significant technical choice, with its reasoning. This file is the main so
 - Decision: the header toggle saves the theme in localStorage (instant, works logged out) and, for logged-in users, also in `user_profile.theme` via `POST /api/settings/theme`. After login the dashboard copies the account theme into localStorage.
 - Why: SPEC FR-16 asks for both; the inline head script can only read localStorage, which keeps first paint flash-free.
 - Trade-offs: on a new device the first page after login may switch theme once.
+
+## In-memory login rate limit per email
+- Decision: `LoginAttemptService` counts failed logins per email; 5 failures within 15 minutes block that email for 15 minutes. A small filter in `SecurityConfig` stops blocked logins before the password is checked.
+- Alternatives considered: limiting by IP address; a library such as Bucket4j; storing attempts in the database.
+- Why: per-email limits stop password guessing on one account even when the attacker changes IP; on Render the real client IP sits behind a proxy header. In memory is enough for a single server.
+- Trade-offs: someone could lock a known email out for 15 minutes; counts reset when the server restarts.

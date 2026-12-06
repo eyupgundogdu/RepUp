@@ -62,6 +62,17 @@ public class HistoryService {
         return list;
     }
 
+    /**
+     * FR-3: on a public exercise page, a logged-in user sees their own best set, if the library
+     * exercise is linked to a catalogue exercise they have logged. Returns e.g. "100 kg × 5".
+     */
+    public java.util.Optional<String> personalBest(Long userId, String librarySlug) {
+        return catalogue.findByLibraryExerciseSlug(librarySlug).stream()
+                .flatMap(te -> sets.findFinishedByUserAndExercise(userId, te.getId()).stream())
+                .max(Comparator.comparing(WorkoutSet::getWeightKg).thenComparingInt(WorkoutSet::getReps))
+                .map(s -> ProgressionService.kg(s.getWeightKg()) + " × " + s.getReps());
+    }
+
     public ProgressView progress(Long userId, String slug) {
         TrainingExercise te = catalogue.findBySlug(slug).orElseThrow(NotFoundException::new);
         List<WorkoutSet> all = sets.findFinishedByUserAndExercise(userId, te.getId());

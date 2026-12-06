@@ -40,6 +40,10 @@
                     <span th:each="m : ${exercise.secondaryMuscles}" class="chip" th:text="${m}">Triceps</span>
                 </p>
             </div>
+            <div th:if="${personalBest}" class="rounded-xl bg-accent-soft p-3">
+                <h2 class="font-semibold">Your best set</h2>
+                <p class="mt-1 text-lg font-bold" th:text="${personalBest}">100 kg × 5</p>
+            </div>
             <div>
                 <h2 class="font-semibold">Equipment</h2>
                 <p class="mt-2 text-sm" th:text="${exercise.equipment.isEmpty() ? 'None needed' : #strings.listJoin(exercise.equipment, ', ')}">Barbell, Bench</p>

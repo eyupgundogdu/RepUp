@@ -18,17 +18,17 @@ RepUp generates a **personalised weekly strength-training programme** from a sho
 
 Keep this table in sync with the implementation; it is the backbone of the report.
 
-| Assignment requirement | RepUp implementation |
+| Assignment requirement | RepUp implementation (status 6 Dec 2026) |
 |---|---|
-| Back-end + front-end | Spring Boot 3 (Java 21) back-end; server-rendered Thymeleaf front-end with small vanilla-JS modules |
-| User session management | Spring Security form login, server-side `HttpSession`, secure session cookie, session fixation protection, timeout, logout |
-| External API via back-end | wger REST API called **only from the back-end**; data synced and cached in PostgreSQL |
-| Responsive design | Mobile-first Tailwind CSS; bottom nav bar on mobile, sidebar/top nav on desktop; tested on 3 breakpoints |
-| SEO optimisation | Server-side rendering, unique titles/meta descriptions, clean slugs, canonical URLs, Open Graph, JSON-LD, `sitemap.xml`, `robots.txt`, semantic HTML, Lighthouse ≥ 90 SEO |
-| Database communication | PostgreSQL via Spring Data JPA; schema versioned with Flyway migrations |
-| UI/UX best practices | Hevy-style logging flow, dark mode, large tap targets, WCAG 2.1 AA, usability test with real users |
-| MO4 web security (learning outcome) | BCrypt, CSRF tokens, XSS-safe templating + HTML sanitising, parameterised queries, authorisation on every user resource, security headers, login rate limiting, secrets in env vars |
-| MO2 accessibility + usability testing | WCAG 2.1 AA checks (axe/Lighthouse), keyboard navigation, `aria-live` timer, task-based usability test with 3–5 users + SUS questionnaire |
+| Back-end + front-end | Spring Boot 3.5 (Java 21) back-end; server-rendered Thymeleaf front-end with small vanilla-JS modules (`theme.js`, `onboarding.js`, `workout.js`, `progress.js`) ✅ |
+| User session management | Spring Security form login, server-side `HttpSession`, HttpOnly + SameSite=Lax (+ Secure in prod) cookie, session fixation protection, 30 min timeout, 14-day remember-me, POST logout (`SecurityConfig`) ✅ |
+| External API via back-end | wger REST API called **only from the back-end** by `WgerSyncService` (first start + weekly); 979 exercises cached in PostgreSQL; pages read our tables only ✅ |
+| Responsive design | Mobile-first Tailwind CSS; compact header and scrollable tab navigation in the logged-in area; every page checked at 360 px and desktop, light and dark ✅ |
+| SEO optimisation | Server-side rendering, unique titles/meta descriptions, clean slugs, canonical URLs, Open Graph/Twitter, JSON-LD (Organization, WebSite + SearchAction, BreadcrumbList), generated `sitemap.xml` and `robots.txt`, `noindex` on private pages, gzip + long caching ✅ · Lighthouse run and Search Console: to do on the live site |
+| Database communication | PostgreSQL (Neon) via Spring Data JPA; schema versioned with Flyway migrations V1–V5 ✅ |
+| UI/UX best practices | Hevy-style logging flow (Previous / kg / reps / ✓), rest timer, weight suggestions, dark mode, 44 px tap targets, friendly error pages ✅ · usability test with real users: to do |
+| MO4 web security (learning outcome) | BCrypt, CSRF tokens (also on JSON via `X-CSRF-TOKEN`), XSS-safe templating + jsoup sanitising, parameterised JPQL, ownership checks in every service query (404 for other users), CSP/referrer/frame headers, login rate limiting (5 failures → 15 min), secrets in env vars ✅ |
+| MO2 accessibility + usability testing | Labels and fieldsets on all forms, skip link, keyboard-usable controls, `aria-live` timer, chart with text alternative and data table ✅ · axe/Lighthouse check and task-based usability test with 3–5 users + SUS: to do |
 
 ## 3. Tech stack
 

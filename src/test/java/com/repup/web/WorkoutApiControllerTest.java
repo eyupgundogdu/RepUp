@@ -33,7 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(WorkoutApiController.class)
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, com.repup.service.LoginAttemptService.class})
 @TestPropertySource(properties = {"app.base-url=https://repup.example", "app.remember-me-key=test"})
 @WithMockUser("sam@example.com")
 class WorkoutApiControllerTest {

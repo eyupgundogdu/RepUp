@@ -9,4 +9,5 @@ public interface TrainingExerciseRepository extends JpaRepository<TrainingExerci
     List<TrainingExercise> findAllByOrderBySortOrderAsc();
     List<TrainingExercise> findByLibraryExerciseIsNull();
     java.util.Optional<TrainingExercise> findBySlug(String slug);
+    List<TrainingExercise> findByLibraryExerciseSlug(String librarySlug);
 }

@@ -29,7 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(ExerciseController.class)
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, com.repup.service.LoginAttemptService.class})
 @TestPropertySource(properties = {"app.base-url=https://repup.example", "app.remember-me-key=test"})
 class ExerciseControllerTest {
 
@@ -38,6 +38,12 @@ class ExerciseControllerTest {
 
     @MockitoBean
     private ExerciseService exerciseService;
+
+    @MockitoBean
+    private com.repup.service.HistoryService historyService;
+
+    @MockitoBean
+    private com.repup.service.UserService userService;
 
     @Autowired
     private MockMvc mockMvc;
