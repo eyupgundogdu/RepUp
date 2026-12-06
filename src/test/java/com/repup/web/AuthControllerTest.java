@@ -37,6 +37,9 @@ class AuthControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
+    private com.repup.service.WorkoutService workoutService;
+
+    @MockitoBean
     private UserService userService;
 
     @MockitoBean

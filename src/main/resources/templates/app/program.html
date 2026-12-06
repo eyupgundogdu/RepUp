@@ -42,6 +42,10 @@
                 </tr>
                 </tbody>
             </table>
+            <form th:action="@{/app/workouts}" method="post" class="mt-4">
+                <input type="hidden" name="programDayId" th:value="${day.id}">
+                <button type="submit" class="btn-secondary w-full" th:text="'Start ' + ${day.name}">Start Upper A</button>
+            </form>
         </section>
     </div>
 </main>

@@ -2,13 +2,45 @@
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(title='Dashboard | RepUp', description='Your RepUp training dashboard.', content=~{::main})}">
 <body>
-<main class="mx-auto max-w-5xl px-4 py-10">
+<main class="mx-auto max-w-5xl px-4 py-10" th:with="d=${dashboard}">
     <h1 class="text-3xl font-extrabold tracking-tight">Hi, <span th:text="${user.displayName}">athlete</span></h1>
-    <section th:if="${program}" class="card mt-6">
-        <h2 class="text-lg font-semibold">Your programme</h2>
-        <p class="mt-1 text-muted" th:text="${program.name}">Upper/Lower – Muscle</p>
-        <p class="mt-4"><a th:href="@{/app/program}" class="btn-primary">View programme</a></p>
+    <p th:if="${param.discarded}" class="alert mt-4" role="status">The empty workout was discarded.</p>
+
+    <div class="mt-6 grid gap-4 md:grid-cols-3">
+        <section class="card md:col-span-2" aria-labelledby="next-heading">
+            <th:block th:if="${d.openWorkoutId}">
+                <h2 id="next-heading" class="text-sm font-semibold uppercase text-muted">Workout in progress</h2>
+                <p class="mt-4"><a th:href="@{/app/workouts/{id}(id=${d.openWorkoutId})}" class="btn-primary">Continue workout</a></p>
+            </th:block>
+            <th:block th:unless="${d.openWorkoutId}">
+                <h2 id="next-heading" class="text-sm font-semibold uppercase text-muted">Next workout</h2>
+                <p class="mt-1 text-2xl font-bold" th:text="${d.nextDayName}">Upper A</p>
+                <p class="text-sm text-muted" th:text="${d.programName}">Upper/Lower – Muscle</p>
+                <form th:if="${d.nextDayId}" th:action="@{/app/workouts}" method="post" class="mt-4">
+                    <input type="hidden" name="programDayId" th:value="${d.nextDayId}">
+                    <button type="submit" class="btn-primary">Start workout</button>
+                </form>
+            </th:block>
+        </section>
+        <section class="card" aria-labelledby="week-heading">
+            <h2 id="week-heading" class="text-sm font-semibold uppercase text-muted">This week</h2>
+            <p class="mt-1 text-4xl font-extrabold" th:text="${d.workoutsThisWeek}">2</p>
+            <p class="text-sm text-muted" th:text="${d.workoutsThisWeek == 1} ? 'workout' : 'workouts'">workouts</p>
+        </section>
+    </div>
+
+    <section class="card mt-4" aria-labelledby="last-heading">
+        <h2 id="last-heading" class="text-sm font-semibold uppercase text-muted">Last workout</h2>
+        <p th:unless="${d.lastWorkoutId}" class="mt-2 text-muted">No workouts yet. Start your first one above!</p>
+        <p th:if="${d.lastWorkoutId}" class="mt-2">
+            <a th:href="@{/app/workouts/{id}(id=${d.lastWorkoutId})}" th:text="${d.lastWorkoutName}">Lower A</a>
+            <span class="text-muted" th:text="' · ' + ${#temporals.format(d.lastWorkoutDate, 'EEE d MMM')}">· Fri 4 Dec</span>
+        </p>
     </section>
+
+    <p class="mt-6 flex flex-wrap gap-3">
+        <a th:href="@{/app/program}" class="btn-secondary">My programme</a>
+    </p>
 </main>
 </body>
 </html>

@@ -112,4 +112,7 @@
   .rich-text ul { @apply mt-3 list-disc pl-6; }
   .rich-text ol { @apply mt-3 list-decimal pl-6; }
   .rich-text li { @apply mt-1; }
+  /* A completed set row on the workout screen */
+  .set-row.is-done td { @apply bg-accent-soft; }
+  .set-row.is-done .done-btn { @apply border-accent bg-accent text-on-accent; }
 }

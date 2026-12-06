@@ -44,6 +44,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WithMockUser("sam@example.com")
 class OnboardingControllerTest {
 
+    @MockitoBean
+    private com.repup.service.WorkoutService workoutService;
+
     @MockitoBean private UserDetailsService userDetailsService;
     @MockitoBean private UserService userService;
     @MockitoBean private ProgramService programService;
@@ -113,6 +116,18 @@ class OnboardingControllerTest {
                 .andExpect(content().string(containsString("href=\"/exercises/squats\"")))
                 .andExpect(content().string(containsString("3 × 4–6")))
                 .andExpect(content().string(containsString("3 min")));
+    }
+
+    @Test
+    void dashboardShowsNextWorkoutWithStartButton() throws Exception {
+        when(programService.hasCompletedOnboarding(7L)).thenReturn(true);
+        when(workoutService.dashboard(7L)).thenReturn(new com.repup.dto.DashboardView(
+                "Full Body – Strength", 10L, "Full Body A", null, null, null, null, 0));
+        mockMvc.perform(get("/app"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Full Body A")))
+                .andExpect(content().string(containsString("name=\"programDayId\" value=\"10\"")))
+                .andExpect(content().string(containsString("No workouts yet")));
     }
 
     @Test

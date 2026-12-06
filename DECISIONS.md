@@ -157,3 +157,19 @@ Every significant technical choice, with its reasoning. This file is the main so
 - Alternatives considered: random selection; asking an AI model to write the programme.
 - Why: the same answers always give the same programme, so it can be unit-tested (18 tests) and explained step by step at the defence; the rules follow common strength-training guidelines.
 - Trade-offs: less variety than a random or AI approach; the user cannot yet swap single exercises (FR-18, should-have).
+
+## Save each set immediately with fetch() + JSON
+- Decision: tapping ✓ sends `POST /api/workouts/{id}/sets` with the CSRF token in the `X-CSRF-TOKEN` header; edits use `PUT /api/sets/{id}`, un-ticking uses `DELETE`. The page is server-rendered, so a reload restores every saved set.
+- Alternatives considered: one big form submitted at the end of the workout; a single-page app framework.
+- Why: in a gym the phone locks, loses signal or the tab is closed; saving per set means nothing is lost. Vanilla JS keeps the page small and needs no build step.
+- Trade-offs: needs JavaScript for logging (the rest of the site works without it); each set is one network request.
+
+## Rest timer stores the end time in localStorage
+- Decision: when a set is completed the timer saves `now + rest seconds` in localStorage and redraws every 250 ms from that timestamp; at zero it beeps (Web Audio), vibrates and announces via `aria-live`.
+- Alternatives considered: a counter decremented every second; storing the timer on the server.
+- Why: browsers slow down timers in background tabs and on locked phones, so a counter drifts; an end timestamp is always correct and survives reloads and navigation.
+- Trade-offs: the timer is per device (not synced between phone and laptop).
+
+## Retry an interrupted first wger sync
+- Decision: a finished sync writes a row to `wger_sync_run`; on start-up the app syncs again if no finished run exists.
+- Why: on Render a deploy can restart the app in the middle of the first sync, which would otherwise leave a half-filled library until the weekly run.

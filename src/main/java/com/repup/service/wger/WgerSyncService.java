@@ -18,6 +18,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -52,6 +53,7 @@ public class WgerSyncService {
     private final EquipmentRepository equipment;
     private final ExerciseCategoryRepository categories;
     private final LibraryLinkService libraryLinks;
+    private final JdbcTemplate jdbc;
     private final boolean syncOnStartup;
     private final String baseUrl;
     private final AtomicBoolean running = new AtomicBoolean(false);
@@ -59,7 +61,7 @@ public class WgerSyncService {
     public WgerSyncService(RestClient.Builder builder, ObjectMapper json, TransactionTemplate tx,
                            ExerciseRepository exercises, MuscleRepository muscles,
                            EquipmentRepository equipment, ExerciseCategoryRepository categories,
-                           LibraryLinkService libraryLinks,
+                           LibraryLinkService libraryLinks, JdbcTemplate jdbc,
                            @Value("${app.wger.base-url:https://wger.de/api/v2}") String baseUrl,
                            @Value("${app.wger.sync-on-startup:true}") boolean syncOnStartup) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
@@ -76,16 +78,21 @@ public class WgerSyncService {
         this.equipment = equipment;
         this.categories = categories;
         this.libraryLinks = libraryLinks;
+        this.jdbc = jdbc;
         this.baseUrl = baseUrl;
         this.syncOnStartup = syncOnStartup;
     }
 
-    /** First start on an empty database: fill the library in the background. */
+    /**
+     * On start-up: sync when no sync has ever finished (first deploy, or the first sync was cut off
+     * by a restart). Otherwise just link any new catalogue rows to the library.
+     */
     @Async
     @EventListener(ApplicationReadyEvent.class)
-    public void syncIfEmpty() {
-        if (syncOnStartup && exercises.count() == 0) {
-            log.info("Exercise table is empty, starting wger sync");
+    public void syncIfNeverCompleted() {
+        Integer finishedRuns = jdbc.queryForObject("select count(*) from wger_sync_run", Integer.class);
+        if (syncOnStartup && (finishedRuns == null || finishedRuns == 0)) {
+            log.info("No completed wger sync yet, starting one");
             syncAll();
         } else if (exercises.count() > 0) {
             libraryLinks.linkUnmatched(); // catalogue rows added by a newer migration get linked too
@@ -127,6 +134,7 @@ public class WgerSyncService {
                 }
             }
             log.info("wger sync finished: {} exercises saved, {} skipped (no English name)", saved, skipped);
+            jdbc.update("insert into wger_sync_run (saved) values (?)", saved);
             libraryLinks.linkUnmatched();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

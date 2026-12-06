@@ -3,6 +3,7 @@ package com.repup.web;
 import com.repup.domain.AppUser;
 import com.repup.service.ProgramService;
 import com.repup.service.UserService;
+import com.repup.service.WorkoutService;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -14,10 +15,12 @@ public class AppController {
 
     private final UserService userService;
     private final ProgramService programService;
+    private final WorkoutService workoutService;
 
-    public AppController(UserService userService, ProgramService programService) {
+    public AppController(UserService userService, ProgramService programService, WorkoutService workoutService) {
         this.userService = userService;
         this.programService = programService;
+        this.workoutService = workoutService;
     }
 
     @GetMapping("/app")
@@ -28,7 +31,7 @@ public class AppController {
             return "redirect:/app/onboarding";
         }
         model.addAttribute("user", user);
-        model.addAttribute("program", programService.activeProgram(user.getId()).orElse(null));
+        model.addAttribute("dashboard", workoutService.dashboard(user.getId()));
         return "app/dashboard";
     }
 }

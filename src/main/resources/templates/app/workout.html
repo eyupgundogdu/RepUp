@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(title=${workout.dayName + ' workout | RepUp'}, description='Log your workout.', content=~{::main})}">
+<body>
+<main class="mx-auto max-w-2xl px-4 pb-32 pt-8" id="workout" th:attr="data-workout-id=${workout.id}">
+
+    <!-- ===== Finished: summary ===== -->
+    <th:block th:if="${workout.finished()}">
+        <p class="text-sm font-semibold text-accent">Workout complete</p>
+        <h1 class="mt-1 text-3xl font-extrabold tracking-tight" th:text="${workout.dayName}">Upper A</h1>
+        <p class="mt-1 text-muted" th:text="${#temporals.format(workout.startedAt, 'EEEE d MMMM yyyy')}">Sunday</p>
+        <dl class="mt-6 grid grid-cols-3 gap-3 text-center">
+            <div class="card p-4"><dt class="text-sm text-muted">Duration</dt>
+                <dd class="mt-1 text-xl font-bold" th:text="${workout.summary.durationMinutes} + ' min'">52 min</dd></div>
+            <div class="card p-4"><dt class="text-sm text-muted">Volume</dt>
+                <dd class="mt-1 text-xl font-bold" th:text="${workout.summary.totalVolumeKg.toPlainString()} + ' kg'">4 200 kg</dd></div>
+            <div class="card p-4"><dt class="text-sm text-muted">Sets</dt>
+                <dd class="mt-1 text-xl font-bold" th:text="${workout.summary.setCount}">15</dd></div>
+        </dl>
+        <section th:unless="${workout.summary.records.isEmpty()}" class="card mt-4" aria-labelledby="pr-heading">
+            <h2 id="pr-heading" class="font-semibold">New personal records 🎉</h2>
+            <ul class="mt-2 list-disc pl-5 text-sm"><li th:each="r : ${workout.summary.records}" th:text="${r}">PR</li></ul>
+        </section>
+        <section class="mt-6 space-y-4">
+            <div th:each="ex : ${workout.exercises}" th:if="${ex.rows.?[done()].size() > 0}" class="card p-4">
+                <h2 class="font-semibold" th:text="${ex.name}">Bench press</h2>
+                <p class="mt-1 text-sm text-muted">
+                    <span th:each="row, st : ${ex.rows.?[done()]}"
+                          th:text="${row.weightKg.stripTrailingZeros().toPlainString()} + ' kg × ' + ${row.reps} + (${st.last} ? '' : ' · ')">60 kg × 10</span>
+                </p>
+            </div>
+        </section>
+        <p th:if="${workout.notes}" class="card mt-4 text-sm" th:text="${workout.notes}">Notes</p>
+        <p class="mt-8"><a th:href="@{/app}" class="btn-primary">Back to dashboard</a></p>
+    </th:block>
+
+    <!-- ===== In progress: live logging ===== -->
+    <th:block th:unless="${workout.finished()}">
+        <h1 class="text-3xl font-extrabold tracking-tight" th:text="${workout.dayName}">Upper A</h1>
+        <p class="mt-1 text-sm text-muted">Tap ✓ when you finish a set. It is saved straight away and the rest timer starts.</p>
+        <p id="workout-error" class="alert mt-4 hidden" role="alert"></p>
+
+        <section th:each="ex : ${workout.exercises}" class="exercise card mt-6 p-4"
+                 th:attr="data-exercise-id=${ex.trainingExerciseId},data-rest=${ex.restSeconds}">
+            <h2 class="text-lg font-semibold">
+                <a th:if="${ex.librarySlug}" th:href="@{/exercises/{s}(s=${ex.librarySlug})}" class="text-text" th:text="${ex.name}" target="_blank" rel="noopener">Bench press</a>
+                <span th:unless="${ex.librarySlug}" th:text="${ex.name}">Bench press</span>
+            </h2>
+            <p class="mt-1 text-sm text-muted">
+                <span th:text="${ex.targetSets > 0} ? ${ex.targetSets} + ' sets × ' + ${ex.repMin} + '–' + ${ex.repMax} + ' reps · rest ' + ${ex.restSeconds} + ' s' : 'Extra exercise'">3 sets</span>
+            </p>
+            <p class="mt-2 rounded-lg bg-accent-soft px-3 py-2 text-sm" th:text="${ex.suggestion}">Suggestion</p>
+
+            <table class="mt-3 w-full text-sm">
+                <caption class="sr-only" th:text="${ex.name} + ' sets'">Sets</caption>
+                <thead class="text-xs uppercase text-muted">
+                <tr><th scope="col" class="w-10 py-1 text-left font-medium">Set</th>
+                    <th scope="col" class="py-1 text-left font-medium">Previous</th>
+                    <th scope="col" class="w-20 py-1 font-medium">kg</th>
+                    <th scope="col" class="w-16 py-1 font-medium">Reps</th>
+                    <th scope="col" class="w-12 py-1 font-medium"><span class="sr-only">Done</span>✓</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${ex.rows}" class="set-row" th:classappend="${row.done()} ? 'is-done'"
+                    th:attr="data-set-number=${row.setNumber},data-set-id=${row.setId}">
+                    <td class="py-1 font-semibold" th:text="${row.setNumber}">1</td>
+                    <td class="py-1 text-muted" th:text="${row.previous}">60 kg × 10</td>
+                    <td class="px-1 py-1"><input type="number" inputmode="decimal" step="0.25" min="0" max="999" name="weight"
+                               th:value="${row.weightKg != null} ? ${row.weightKg.stripTrailingZeros().toPlainString()}"
+                               th:attr="aria-label='Set ' + ${row.setNumber} + ' weight in kg'"
+                               class="field-input min-h-10 px-2 text-center"></td>
+                    <td class="px-1 py-1"><input type="number" inputmode="numeric" step="1" min="0" max="100" name="reps"
+                               th:value="${row.reps}" th:attr="aria-label='Set ' + ${row.setNumber} + ' reps'"
+                               class="field-input min-h-10 px-2 text-center"></td>
+                    <td class="py-1 text-center">
+                        <button type="button" class="done-btn grid size-10 cursor-pointer place-items-center rounded-lg border border-border font-bold"
+                                th:attr="aria-pressed=${row.done()},aria-label='Mark set ' + ${row.setNumber} + ' as done'">✓</button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <p class="mt-2 flex gap-2">
+                <button type="button" class="add-set btn-secondary min-h-10 px-3 text-sm">+ Add set</button>
+                <button type="button" class="remove-set btn-secondary min-h-10 px-3 text-sm">Remove last set</button>
+            </p>
+        </section>
+
+        <section class="card mt-6 p-4">
+            <label for="notes" class="field-label">Notes (optional)</label>
+            <textarea id="notes" rows="2" maxlength="1000" class="field-input py-2" placeholder="How did it feel?"></textarea>
+            <button type="button" id="finish" class="btn-primary mt-4 w-full">Finish workout</button>
+        </section>
+
+        <!-- Rest timer: sticky at the bottom; the end time is kept in localStorage so it survives reloads. -->
+        <div id="rest-timer" class="fixed inset-x-0 bottom-0 z-40 hidden border-t border-border bg-surface/95 backdrop-blur" role="region" aria-label="Rest timer">
+            <div class="mx-auto flex max-w-2xl items-center justify-between gap-2 px-4 py-3">
+                <div>
+                    <p class="text-xs uppercase text-muted">Rest</p>
+                    <p id="rest-time" class="text-2xl font-extrabold tabular-nums">1:30</p>
+                </div>
+                <p id="rest-announce" class="sr-only" aria-live="polite"></p>
+                <div class="flex gap-2">
+                    <button type="button" id="rest-minus" class="btn-secondary min-h-11 px-3" aria-label="15 seconds less">−15</button>
+                    <button type="button" id="rest-plus" class="btn-secondary min-h-11 px-3" aria-label="15 seconds more">+15</button>
+                    <button type="button" id="rest-skip" class="btn-primary min-h-11 px-3">Skip</button>
+                </div>
+            </div>
+        </div>
+        <script th:src="@{/js/workout.js}" defer></script>
+    </th:block>
+</main>
+</body>
+</html>
