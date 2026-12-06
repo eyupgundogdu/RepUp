@@ -104,4 +104,12 @@
   .alert {
     @apply rounded-xl border border-border bg-accent-soft px-4 py-3 text-sm;
   }
+  .chip {
+    @apply inline-flex items-center rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-text;
+  }
+  /* Typography for the sanitised wger description (only p, lists, bold, italic, links survive jsoup). */
+  .rich-text p { @apply mt-3; }
+  .rich-text ul { @apply mt-3 list-disc pl-6; }
+  .rich-text ol { @apply mt-3 list-decimal pl-6; }
+  .rich-text li { @apply mt-1; }
 }

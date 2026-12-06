@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(
+          title='Exercise library – strength exercises by muscle and equipment | RepUp',
+          description='Browse hundreds of strength exercises. Filter by muscle group and equipment, and see how to perform each one.',
+          content=~{::main})}">
+<body>
+<main class="mx-auto max-w-5xl px-4 py-10">
+    <h1 class="text-3xl font-extrabold tracking-tight">Exercise library</h1>
+    <p class="mt-2 text-muted">Find exercises by name, muscle group or the equipment you have.</p>
+
+    <!-- A plain GET form: the filters end up in the URL, so a filtered list can be bookmarked or shared. -->
+    <form th:action="@{/exercises}" method="get" role="search" class="card mt-6 grid gap-4 sm:grid-cols-4 sm:items-end">
+        <div class="sm:col-span-2">
+            <label for="q" class="field-label">Search</label>
+            <input id="q" name="q" type="search" th:value="${q}" placeholder="e.g. squat" class="field-input">
+        </div>
+        <div>
+            <label for="muscle" class="field-label">Muscle</label>
+            <select id="muscle" name="muscle" class="field-input">
+                <option value="">Any muscle</option>
+                <option th:each="m : ${muscleOptions}" th:value="${m.slug}" th:text="${m.name}"
+                        th:selected="${m.slug == muscle}">Chest</option>
+            </select>
+        </div>
+        <div>
+            <label for="equipment" class="field-label">Equipment</label>
+            <select id="equipment" name="equipment" class="field-input">
+                <option value="">Any equipment</option>
+                <option th:each="e : ${equipmentOptions}" th:value="${e.slug}" th:text="${e.name}"
+                        th:selected="${e.slug == equipment}">Dumbbell</option>
+            </select>
+        </div>
+        <div class="flex gap-2 sm:col-span-4">
+            <button type="submit" class="btn-primary">Show exercises</button>
+            <a th:href="@{/exercises}" class="btn-secondary">Clear</a>
+        </div>
+    </form>
+
+    <p class="mt-6 text-sm text-muted" aria-live="polite">
+        <span th:text="${results.totalElements}">0</span> exercises found
+    </p>
+
+    <div th:if="${results.totalElements == 0}" class="card mt-4">
+        <p th:if="${muscleOptions.isEmpty()}">The exercise library is being loaded from wger. Please check back in a few minutes.</p>
+        <p th:unless="${muscleOptions.isEmpty()}">No exercises match these filters. Try a different muscle or clear the search.</p>
+    </div>
+
+    <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <li th:each="ex : ${results.content}">
+            <a th:href="@{/exercises/{slug}(slug=${ex.slug})}"
+               class="card flex h-full gap-4 p-4 text-text no-underline hover:border-accent hover:no-underline">
+                <img th:if="${ex.imageUrl}" th:src="${ex.imageUrl}" alt="" loading="lazy" width="64" height="64"
+                     class="size-16 shrink-0 rounded-lg bg-white object-contain">
+                <div th:unless="${ex.imageUrl}" class="grid size-16 shrink-0 place-items-center rounded-lg bg-accent-soft text-xl font-bold text-accent" aria-hidden="true"
+                     th:text="${#strings.substring(ex.name, 0, 1)}">B</div>
+                <div class="min-w-0">
+                    <h2 class="font-semibold" th:text="${ex.name}">Bench press</h2>
+                    <p class="mt-1 text-sm text-muted" th:text="${ex.category}">Chest</p>
+                    <p th:unless="${ex.primaryMuscles.isEmpty()}" class="mt-2 flex flex-wrap gap-1">
+                        <span th:each="m : ${ex.primaryMuscles}" class="chip" th:text="${m}">Chest</span>
+                    </p>
+                </div>
+            </a>
+        </li>
+    </ul>
+
+    <nav th:if="${results.totalPages > 1}" aria-label="Pagination" class="mt-8 flex items-center justify-between gap-2">
+        <a th:if="${results.hasPrevious()}" class="btn-secondary"
+           th:href="@{/exercises(q=${q},muscle=${muscle},equipment=${equipment},page=${page - 1})}">&larr; Previous</a>
+        <span th:unless="${results.hasPrevious()}"></span>
+        <span class="text-sm text-muted">Page <span th:text="${page}">1</span> of <span th:text="${results.totalPages}">1</span></span>
+        <a th:if="${results.hasNext()}" class="btn-secondary"
+           th:href="@{/exercises(q=${q},muscle=${muscle},equipment=${equipment},page=${page + 1})}">Next &rarr;</a>
+        <span th:unless="${results.hasNext()}"></span>
+    </nav>
+
+    <p class="mt-10 text-sm text-muted">Exercise data from <a href="https://wger.de" rel="noopener">wger.de</a>, licensed CC-BY-SA.</p>
+</main>
+</body>
+</html>

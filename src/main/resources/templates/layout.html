@@ -36,19 +36,27 @@
 
 <header class="sticky top-0 z-40 border-b border-border bg-bg/90 backdrop-blur">
     <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
-        <a th:href="@{/}" class="flex items-center gap-2 text-xl font-extrabold tracking-tight text-text no-underline hover:no-underline">
+        <a th:href="@{/}" aria-label="RepUp home" class="flex items-center gap-2 text-xl font-extrabold tracking-tight text-text no-underline hover:no-underline">
             <span class="grid size-8 place-items-center rounded-lg bg-accent text-sm text-on-accent" aria-hidden="true">R</span>
-            RepUp
+            <!-- The word is hidden on very narrow phones so the menu fits at 360 px. -->
+            <span class="hidden min-[400px]:inline">RepUp</span>
         </a>
-        <nav aria-label="Main" class="flex items-center gap-1">
+        <nav aria-label="Main" class="flex items-center gap-0.5 sm:gap-1">
+            <a th:href="@{/exercises}" class="inline-flex min-h-11 items-center whitespace-nowrap rounded-xl px-2 text-sm font-medium text-text no-underline hover:bg-accent-soft hover:no-underline sm:px-3 sm:text-base">Exercises</a>
             <th:block th:unless="${loggedIn}">
-                <a th:href="@{/login}" class="inline-flex min-h-11 items-center rounded-xl px-3 font-medium text-text no-underline hover:bg-accent-soft hover:no-underline">Log in</a>
+                <a th:href="@{/login}" class="inline-flex min-h-11 items-center whitespace-nowrap rounded-xl px-2 text-sm font-medium text-text no-underline hover:bg-accent-soft hover:no-underline sm:px-3 sm:text-base">Log in</a>
                 <a th:href="@{/register}" class="btn-primary hidden sm:inline-flex">Get started</a>
             </th:block>
             <th:block th:if="${loggedIn}">
-                <a th:href="@{/app}" class="inline-flex min-h-11 items-center rounded-xl px-3 font-medium text-text no-underline hover:bg-accent-soft hover:no-underline">My training</a>
+                <a th:href="@{/app}" class="inline-flex min-h-11 items-center whitespace-nowrap rounded-xl px-2 text-sm font-medium text-text no-underline hover:bg-accent-soft hover:no-underline sm:px-3 sm:text-base">My training</a>
                 <form th:action="@{/logout}" method="post">
-                    <button type="submit" class="inline-flex min-h-11 cursor-pointer items-center rounded-xl px-3 font-medium text-muted hover:bg-accent-soft hover:text-text">Log out</button>
+                    <button type="submit" aria-label="Log out" class="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl px-2 font-medium text-muted hover:bg-accent-soft hover:text-text sm:px-3">
+                        <!-- Icon only on phones, text from the sm breakpoint up -->
+                        <svg class="size-5 sm:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+                        </svg>
+                        <span class="hidden sm:inline" aria-hidden="true">Log out</span>
+                    </button>
                 </form>
             </th:block>
             <button id="theme-toggle" type="button" aria-label="Switch to dark mode"
@@ -73,7 +81,7 @@
 <footer class="border-t border-border">
     <div class="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-8 text-sm text-muted sm:flex-row sm:justify-between">
         <p>&copy; <span th:text="${#temporals.year(#temporals.createNow())}">2026</span> RepUp</p>
-        <p>Strength-training planner and workout logger</p>
+        <p>Strength-training planner and workout logger · Exercise data from <a href="https://wger.de" rel="noopener">wger.de</a> (CC-BY-SA)</p>
     </div>
 </footer>
 </body>

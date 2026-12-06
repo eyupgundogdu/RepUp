@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(
+          title=${exercise.name + ' – how to do it, muscles worked | RepUp'},
+          description=${'How to do the ' + exercise.name + ': muscles worked'
+              + (exercise.primaryMuscles.isEmpty() ? '' : ' (' + #strings.listJoin(exercise.primaryMuscles, ', ') + ')')
+              + ', equipment needed and similar exercises.'},
+          content=~{::main})}">
+<body>
+<main class="mx-auto max-w-5xl px-4 py-10">
+    <nav aria-label="Breadcrumb" class="text-sm text-muted">
+        <a th:href="@{/exercises}">Exercises</a> <span aria-hidden="true">/</span>
+        <span aria-current="page" th:text="${exercise.name}">Bench press</span>
+    </nav>
+
+    <h1 class="mt-2 text-3xl font-extrabold tracking-tight" th:text="${exercise.name}">Bench press</h1>
+    <p th:if="${exercise.category}" class="mt-1 text-muted" th:text="${exercise.category}">Chest</p>
+
+    <div class="mt-6 grid gap-6 md:grid-cols-3">
+        <article class="card md:col-span-2">
+            <img th:if="${exercise.imageUrl}" th:src="${exercise.imageUrl}" th:alt="${'Illustration of the ' + exercise.name}"
+                 class="mx-auto mb-4 max-h-72 rounded-lg bg-white object-contain">
+            <h2 class="text-lg font-semibold">How to do it</h2>
+            <!-- th:utext is safe here only because the HTML was cleaned with jsoup when it was saved. -->
+            <div th:if="${exercise.descriptionHtml}" class="rich-text" th:utext="${exercise.descriptionHtml}"></div>
+            <p th:unless="${exercise.descriptionHtml}" class="mt-3 text-muted">No description is available for this exercise yet.</p>
+        </article>
+
+        <aside class="card space-y-5">
+            <div>
+                <h2 class="font-semibold">Main muscles</h2>
+                <p class="mt-2 flex flex-wrap gap-1">
+                    <span th:each="m : ${exercise.primaryMuscles}" class="chip" th:text="${m}">Chest</span>
+                    <span th:if="${exercise.primaryMuscles.isEmpty()}" class="text-sm text-muted">Not specified</span>
+                </p>
+            </div>
+            <div th:unless="${exercise.secondaryMuscles.isEmpty()}">
+                <h2 class="font-semibold">Also works</h2>
+                <p class="mt-2 flex flex-wrap gap-1">
+                    <span th:each="m : ${exercise.secondaryMuscles}" class="chip" th:text="${m}">Triceps</span>
+                </p>
+            </div>
+            <div>
+                <h2 class="font-semibold">Equipment</h2>
+                <p class="mt-2 text-sm" th:text="${exercise.equipment.isEmpty() ? 'None needed' : #strings.listJoin(exercise.equipment, ', ')}">Barbell, Bench</p>
+            </div>
+        </aside>
+    </div>
+
+    <section th:unless="${exercise.similar.isEmpty()}" class="mt-10" aria-labelledby="similar-heading">
+        <h2 id="similar-heading" class="text-xl font-semibold">Similar exercises</h2>
+        <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <li th:each="ex : ${exercise.similar}">
+                <a th:href="@{/exercises/{slug}(slug=${ex.slug})}" class="card block h-full p-4 font-semibold text-text no-underline hover:border-accent hover:no-underline"
+                   th:text="${ex.name}">Push-up</a>
+            </li>
+        </ul>
+    </section>
+
+    <p class="mt-10 text-sm text-muted">Exercise data from <a href="https://wger.de" rel="noopener">wger.de</a>, licensed CC-BY-SA.</p>
+</main>
+</body>
+</html>

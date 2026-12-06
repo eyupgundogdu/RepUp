@@ -1,0 +1,45 @@
+{
+  "count": 3,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 73,
+      "uuid": "c788d643-150a-4ac7-97ef-84643c6419bf",
+      "category": {"id": 11, "name": "Chest"},
+      "muscles": [{"id": 4, "name": "Pectoralis major", "name_en": "Chest", "is_front": true}],
+      "muscles_secondary": [
+        {"id": 5, "name": "Triceps brachii", "name_en": "Triceps", "is_front": false},
+        {"id": 4, "name": "Pectoralis major", "name_en": "Chest", "is_front": true}
+      ],
+      "equipment": [{"id": 1, "name": "Barbell"}, {"id": 8, "name": "Bench"}],
+      "images": [
+        {"id": 1, "image": "https://wger.de/media/exercise-images/73/side.png", "is_main": false},
+        {"id": 2, "image": "https://wger.de/media/exercise-images/73/main.png", "is_main": true}
+      ],
+      "translations": [
+        {"id": 900, "name": "Bankdrücken", "language": 1, "description": "<p>Deutsch</p>"},
+        {"id": 901, "name": "Bench Press", "language": 2,
+         "description": "<p>Lie on the bench.</p><script>alert('x')</script><p onclick=\"steal()\">Press <strong>up</strong>.</p>"}
+      ]
+    },
+    {
+      "id": 74,
+      "category": {"id": 10, "name": "Abs"},
+      "muscles": [{"id": 6, "name": "Rectus abdominis", "name_en": "", "is_front": true}],
+      "muscles_secondary": [],
+      "equipment": [],
+      "images": [],
+      "translations": [{"id": 902, "name": "Nur Deutsch", "language": 1, "description": ""}]
+    },
+    {
+      "id": 75,
+      "category": {"id": 10, "name": "Abs"},
+      "muscles": [{"id": 6, "name": "Rectus abdominis", "name_en": "", "is_front": true}],
+      "muscles_secondary": [],
+      "equipment": [],
+      "images": [{"id": 3, "image": "http://insecure.example/img.png", "is_main": true}],
+      "exercises": [{"id": 903, "name": "Crunches", "language": 2, "description": ""}]
+    }
+  ]
+}

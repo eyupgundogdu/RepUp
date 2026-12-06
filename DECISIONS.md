@@ -115,3 +115,21 @@ Every significant technical choice, with its reasoning. This file is the main so
 - Alternatives considered: No CSP; allowing `'unsafe-inline'`; a per-request nonce.
 - Why: CSP is a second line of defence against XSS: even if an attacker managed to inject a `<script>`, the browser would refuse to run it. A hash is simpler than a nonce because the inline script never changes.
 - Trade-offs: The hash in `SecurityConfig` must be updated whenever the inline script changes; any future third-party script or CDN has to be added to the policy explicitly.
+
+## Copy the wger exercise library into our own database
+- Decision: A back-end `WgerSyncService` pages through wger's `/api/v2/exerciseinfo/` and upserts exercises, muscles, equipment and categories (matched by `wger_id`). It runs once when the table is empty and then weekly. Pages read only our tables.
+- Alternatives considered: calling wger live on every page view; calling wger from the browser with JavaScript.
+- Why: the assignment requires the external API to be used from the back-end only. A local copy makes pages fast, lets us filter with SQL, survives wger being slow or down, and gives the sitemap stable URLs.
+- Trade-offs: data can be up to a week old; the first start needs a minute or two to fill the table. Images are still loaded from wger.de (static files, not API calls), allowed in the CSP `img-src`.
+
+## jsoup to sanitise wger descriptions
+- Decision: Descriptions are cleaned with `Jsoup.clean(html, Safelist.basic())` before they are saved, and only that field is rendered with `th:utext`.
+- Alternatives considered: stripping all HTML (loses lists and paragraphs); OWASP Java HTML Sanitizer.
+- Why: wger descriptions are user-contributed HTML, so they could contain scripts (stored XSS). jsoup is small, well known and keeps simple formatting.
+- Trade-offs: one extra dependency (~450 KB).
+
+## Filters in the query string for the exercise library
+- Decision: `/exercises?q=&muscle=&equipment=&page=` with a plain GET form and server-side pagination (24 per page).
+- Alternatives considered: client-side filtering with JavaScript; a JSON API.
+- Why: every filtered view has a shareable, bookmarkable URL, works without JavaScript and is crawlable. The canonical URL drops the query, so search engines see one library page.
+- Trade-offs: a full page reload on each filter change.

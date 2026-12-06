@@ -34,11 +34,11 @@ public class SeoModelAdvice {
         return appProperties.baseUrl() + request.getRequestURI();
     }
 
-    /** Private and form pages are kept out of search results (SPEC §11). */
+    /** Private, form and error pages are kept out of search results (SPEC §11). */
     @ModelAttribute("noindex")
     public boolean noindex(HttpServletRequest request) {
         String path = request.getRequestURI();
-        return path.startsWith("/app") || path.equals("/login") || path.equals("/register");
+        return path.startsWith("/app") || path.equals("/login") || path.equals("/register") || path.equals("/error");
     }
 
     @ModelAttribute("loggedIn")
