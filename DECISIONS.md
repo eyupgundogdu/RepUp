@@ -190,3 +190,15 @@ Every significant technical choice, with its reasoning. This file is the main so
 - Alternatives considered: limiting by IP address; a library such as Bucket4j; storing attempts in the database.
 - Why: per-email limits stop password guessing on one account even when the attacker changes IP; on Render the real client IP sits behind a proxy header. In memory is enough for a single server.
 - Trade-offs: someone could lock a known email out for 15 minutes; counts reset when the server restarts.
+
+## Exercise swap changes the programme, limited to the same movement pattern
+- Decision: "Swap" replaces the exercise in the active programme (not only for one workout), and only exercises with the same movement pattern are offered.
+- Alternatives considered: a one-off swap that only affects today's workout; a free choice from the whole library.
+- Why: keeping one rule is simpler to build, test and explain; the same pattern keeps the push/pull/legs balance that the generator created. If the machine is free next time, the user can swap back in two taps.
+- Trade-offs: a user who wanted a one-day change has to swap back manually; equipment is not filtered separately.
+
+## Landing page screenshots as WebP images
+- Decision: three real phone screenshots, converted to WebP (~20–30 KB each), with width/height attributes and `loading="lazy"`.
+- Alternatives considered: illustrations, PNG screenshots, a live demo account.
+- Why: real screens show the product honestly (FR-1); WebP keeps the page light for Lighthouse; fixed dimensions avoid layout shift (CLS).
+- Trade-offs: screenshots must be retaken if the UI changes.

@@ -9,7 +9,7 @@ public record ProgramView(Long id, String name, String goal, String level, Strin
     }
 
     /** librarySlug is null when the catalogue exercise is not linked to a wger page. */
-    public record Item(String name, String librarySlug, int sets, int repMin, int repMax, int restSeconds) {
+    public record Item(Long programExerciseId, String name, String librarySlug, int sets, int repMin, int repMax, int restSeconds) {
 
         public String reps() {
             return repMin == repMax ? String.valueOf(repMin) : repMin + "–" + repMax;

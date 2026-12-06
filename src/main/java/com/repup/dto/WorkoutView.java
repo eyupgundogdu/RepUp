@@ -12,7 +12,7 @@ public record WorkoutView(Long id, String dayName, Instant startedAt, Instant fi
         return finishedAt != null;
     }
 
-    public record ExerciseBlock(Long trainingExerciseId, String name, String librarySlug, int targetSets,
+    public record ExerciseBlock(Long trainingExerciseId, Long programExerciseId, String name, String librarySlug, int targetSets,
                                 int repMin, int repMax, int restSeconds, String suggestion, List<Row> rows) {
     }
 

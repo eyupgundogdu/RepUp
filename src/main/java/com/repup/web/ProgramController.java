@@ -8,6 +8,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.Optional;
 
@@ -32,5 +35,28 @@ public class ProgramController {
         }
         model.addAttribute("program", program.get());
         return "app/program";
+    }
+
+    /** FR-18: choose another exercise with the same movement pattern ("the machine is busy"). */
+    @GetMapping("/app/program/exercises/{id}/swap")
+    public String swapForm(@PathVariable Long id, @RequestParam(defaultValue = "/app/program") String back,
+                           Authentication authentication, Model model) {
+        AppUser user = userService.getByEmail(authentication.getName());
+        model.addAttribute("swap", programService.swapOptions(user.getId(), id));
+        model.addAttribute("back", safeBack(back));
+        return "app/swap";
+    }
+
+    @PostMapping("/app/program/exercises/{id}/swap")
+    public String swap(@PathVariable Long id, @RequestParam Long trainingExerciseId,
+                       @RequestParam(defaultValue = "/app/program") String back, Authentication authentication) {
+        AppUser user = userService.getByEmail(authentication.getName());
+        programService.swap(user.getId(), id, trainingExerciseId);
+        return "redirect:" + safeBack(back);
+    }
+
+    /** Only our own two pages are allowed as the return address (no open redirect). */
+    static String safeBack(String back) {
+        return back != null && back.matches("/app/program|/app/workouts/\\d{1,18}") ? back : "/app/program";
     }
 }

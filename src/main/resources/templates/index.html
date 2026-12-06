@@ -6,6 +6,8 @@
           content=~{::main})}">
 <body>
 <main class="mx-auto max-w-5xl px-4 py-16 sm:py-24">
+    <p th:if="${param.deleted}" class="alert mb-8" role="status">Your account and all its data were deleted.</p>
+    <p th:if="${param.loggedOut}" class="alert mb-8" role="status">You have been logged out.</p>
     <h1 class="max-w-2xl text-4xl font-extrabold tracking-tight sm:text-5xl">Train with a plan. Log every set. Get stronger.</h1>
     <p class="mt-4 max-w-xl text-lg text-muted">RepUp builds a strength programme around your goal, schedule and equipment, then suggests the weight for your next set.</p>
     <p class="mt-8 flex flex-wrap gap-3">
@@ -27,6 +29,38 @@
             <h3 class="font-semibold">Progress every week</h3>
             <p class="mt-2 text-sm text-muted">Hit the top of your rep range and RepUp suggests a heavier weight next time.</p>
         </article>
+    </section>
+
+    <section class="mt-16" aria-labelledby="screens-heading">
+        <h2 id="screens-heading" class="text-2xl font-extrabold tracking-tight">Made for your phone in the gym</h2>
+        <p class="mt-2 max-w-xl text-muted">Real screens from RepUp: log a set with one tap, see your weekly plan, and watch your strength go up.</p>
+        <ul class="mt-8 grid gap-8 sm:grid-cols-3">
+            <li>
+                <figure>
+                    <img th:src="@{/img/screen-workout.webp}" width="540" height="1110" loading="lazy"
+                         alt="Workout screen: bench press sets with previous results, weight and reps, two sets ticked and a rest timer counting down"
+                         class="mx-auto w-full max-w-60 rounded-3xl border-4 border-border shadow-sm">
+                    <figcaption class="mt-3 text-center text-sm text-muted">Tap ✓ and the rest timer starts</figcaption>
+                </figure>
+            </li>
+            <li>
+                <figure>
+                    <img th:src="@{/img/screen-program.webp}" width="540" height="1110" loading="lazy"
+                         alt="Programme screen: Upper/Lower plan with exercises, sets, reps and rest for each day"
+                         class="mx-auto w-full max-w-60 rounded-3xl border-4 border-border shadow-sm">
+                    <figcaption class="mt-3 text-center text-sm text-muted">A weekly plan built from four answers</figcaption>
+                </figure>
+            </li>
+            <li>
+                <figure>
+                    <img th:src="@{/img/screen-progress.webp}" width="540" height="1110" loading="lazy"
+                         alt="Progress screen: line chart of bench press top set and estimated one-rep max rising over six weeks"
+                         class="mx-auto w-full max-w-60 rounded-3xl border-4 border-border shadow-sm">
+                    <figcaption class="mt-3 text-center text-sm text-muted">See your strength grow week by week</figcaption>
+                </figure>
+            </li>
+        </ul>
+        <p class="mt-10 text-center"><a th:href="@{/register}" class="btn-primary">Get started free</a></p>
     </section>
 </main>
 </body>

@@ -20,6 +20,9 @@ import java.util.Map;
 @Controller
 public class HistoryController {
 
+    private static final java.time.format.DateTimeFormatter LABEL =
+            java.time.format.DateTimeFormatter.ofPattern("d MMM", java.util.Locale.ENGLISH);
+
     private final UserService userService;
     private final HistoryService historyService;
     private final WorkoutService workoutService;
@@ -57,7 +60,7 @@ public class HistoryController {
         model.addAttribute("progress", view);
         // Chart data goes into a JSON <script type="application/json"> block, read by progress.js.
         model.addAttribute("chartData", Map.of(
-                "labels", view.points().stream().map(p -> p.date().toString()).toList(),
+                "labels", view.points().stream().map(p -> p.date().format(LABEL)).toList(),
                 "topWeight", view.points().stream().map(ProgressView.Point::topWeightKg).toList(),
                 "e1rm", view.points().stream().map(p -> p.e1rmKg() == null ? null : p.e1rmKg()).toList()));
         return "app/progress-detail";

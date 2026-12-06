@@ -108,7 +108,7 @@ class OnboardingControllerTest {
     void programmePageShowsDaysAndExercises() throws Exception {
         when(programService.activeProgram(7L)).thenReturn(Optional.of(new ProgramView(1L, "Full Body – Strength",
                 "Get stronger", "Beginner", "Full gym", List.of(new ProgramView.Day(10L, "Full Body A", List.of(
-                new ProgramView.Item("Barbell Back Squat", "squats", 3, 4, 6, 180)))))));
+                new ProgramView.Item(5L, "Barbell Back Squat", "squats", 3, 4, 6, 180)))))));
 
         mockMvc.perform(get("/app/program"))
                 .andExpect(status().isOk())
@@ -134,5 +134,27 @@ class OnboardingControllerTest {
     void programmePageWithoutProgrammeGoesToOnboarding() throws Exception {
         when(programService.activeProgram(7L)).thenReturn(Optional.empty());
         mockMvc.perform(get("/app/program")).andExpect(redirectedUrl("/app/onboarding"));
+    }
+
+    @Test
+    void swapKeepsTheUserOnOurOwnPages() throws Exception {
+        mockMvc.perform(post("/app/program/exercises/5/swap").with(csrf())
+                        .param("trainingExerciseId", "9").param("back", "https://evil.example"))
+                .andExpect(redirectedUrl("/app/program"));
+        verify(programService).swap(7L, 5L, 9L);
+
+        mockMvc.perform(post("/app/program/exercises/5/swap").with(csrf())
+                        .param("trainingExerciseId", "9").param("back", "/app/workouts/12"))
+                .andExpect(redirectedUrl("/app/workouts/12"));
+    }
+
+    @Test
+    void swapPageListsAlternatives() throws Exception {
+        when(programService.swapOptions(7L, 5L)).thenReturn(new ProgramService.SwapOptions(5L, "Upper A",
+                "Barbell Bench Press", List.of(new ProgramService.SwapOptions.Option(9L, "Dumbbell Bench Press"))));
+        mockMvc.perform(get("/app/program/exercises/5/swap"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Dumbbell Bench Press")))
+                .andExpect(content().string(containsString("value=\"9\"")));
     }
 }

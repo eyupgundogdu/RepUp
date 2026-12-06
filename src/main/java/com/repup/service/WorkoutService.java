@@ -167,12 +167,12 @@ public class WorkoutService {
             for (int n = 1; n <= rowCount; n++) {
                 int number = n;
                 Optional<WorkoutSet> saved = logged.stream().filter(s -> s.getSetNumber() == number).findFirst();
-                String prev = previous.size() >= n ? ProgressionService.kg(previous.get(n - 1).weightKg())
-                        + " × " + previous.get(n - 1).reps() : "–";
+                String prev = previous.size() >= n ? previous.get(n - 1).weightKg().stripTrailingZeros().toPlainString()
+                        + " × " + previous.get(n - 1).reps() : "–"; // the kg column header gives the unit
                 rows.add(saved.map(s -> new WorkoutView.Row(number, prev, s.getWeightKg(), s.getReps(), s.getId()))
                         .orElse(new WorkoutView.Row(number, prev, suggestion.weightKg(), suggestion.reps(), null)));
             }
-            blocks.add(new WorkoutView.ExerciseBlock(te.getId(), te.getName(),
+            blocks.add(new WorkoutView.ExerciseBlock(te.getId(), pe == null ? null : pe.getId(), te.getName(),
                     te.getLibraryExercise() == null ? null : te.getLibraryExercise().getSlug(),
                     targetSets, repMin, repMax, rest, suggestion.message(), rows));
         }

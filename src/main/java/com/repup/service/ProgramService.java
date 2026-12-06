@@ -97,11 +97,51 @@ public class ProgramService {
                 profile.map(UserProfile::getEquipmentAccess).map(e -> e.getLabel()).orElse(""),
                 p.getDays().stream().map(d -> new ProgramView.Day(d.getId(), d.getName(),
                         d.getExercises().stream().map(pe -> new ProgramView.Item(
-                                pe.getExercise().getName(),
+                                pe.getId(), pe.getExercise().getName(),
                                 pe.getExercise().getLibraryExercise() == null ? null
                                         : pe.getExercise().getLibraryExercise().getSlug(),
                                 pe.getSets(), pe.getRepMin(), pe.getRepMax(), pe.getRestSeconds())).toList()))
                         .toList()));
+    }
+
+    /** The exercise being swapped and the catalogue alternatives that fit the user's equipment and level. */
+    public record SwapOptions(Long programExerciseId, String dayName, String currentName, List<Option> options) {
+        public record Option(Long id, String name) {
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public SwapOptions swapOptions(Long userId, Long programExerciseId) {
+        com.repup.domain.ProgramExercise pe = ownProgramExercise(userId, programExerciseId);
+        UserProfile profile = profiles.findByUserId(userId).orElseThrow(NotFoundException::new);
+        List<SwapOptions.Option> options = catalogue.findAllByOrderBySortOrderAsc().stream()
+                .filter(te -> te.getPattern() == pe.getExercise().getPattern())
+                .filter(te -> !te.getId().equals(pe.getExercise().getId()))
+                .filter(te -> te.getEquipmentAccess().contains(profile.getEquipmentAccess()))
+                .filter(te -> te.getMinLevel().compareTo(profile.getLevel()) <= 0)
+                .map(te -> new SwapOptions.Option(te.getId(), te.getName()))
+                .toList();
+        return new SwapOptions(pe.getId(), pe.getDay().getName(), pe.getExercise().getName(), options);
+    }
+
+    @Transactional
+    public void swap(Long userId, Long programExerciseId, Long trainingExerciseId) {
+        com.repup.domain.ProgramExercise pe = ownProgramExercise(userId, programExerciseId);
+        boolean allowed = swapOptions(userId, programExerciseId).options().stream()
+                .anyMatch(o -> o.id().equals(trainingExerciseId));
+        if (!allowed) {
+            throw new NotFoundException();
+        }
+        pe.swapExercise(catalogue.findById(trainingExerciseId).orElseThrow(NotFoundException::new));
+    }
+
+    /** Only exercises in the user's own active programme can be found. */
+    private com.repup.domain.ProgramExercise ownProgramExercise(Long userId, Long programExerciseId) {
+        return programs.findByUserIdAndActiveTrue(userId).stream()
+                .flatMap(p -> p.getDays().stream())
+                .flatMap(d -> d.getExercises().stream())
+                .filter(pe -> pe.getId().equals(programExerciseId))
+                .findFirst().orElseThrow(NotFoundException::new);
     }
 
     private static CatalogueEntry toEntry(TrainingExercise te) {

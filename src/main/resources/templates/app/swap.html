@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(title='Swap exercise | RepUp', description='Choose another exercise.', content=~{::main})}">
+<body>
+<main class="mx-auto max-w-2xl px-4 py-10">
+    <p class="text-sm"><a th:href="@{${back}}">&larr; Back</a></p>
+    <h1 class="mt-2 text-3xl font-extrabold tracking-tight">Swap exercise</h1>
+    <p class="mt-2 text-muted">
+        Replace <strong class="text-text" th:text="${swap.currentName}">Bench press</strong> on
+        <span th:text="${swap.dayName}">Upper A</span> with another exercise that trains the same movement
+        and works with your equipment. The change is kept in your programme.
+    </p>
+    <p th:if="${swap.options.isEmpty()}" class="card mt-6 text-muted">There is no alternative for this exercise with your equipment and level.</p>
+    <form th:unless="${swap.options.isEmpty()}" th:action="@{/app/program/exercises/{id}/swap(id=${swap.programExerciseId})}" method="post" class="card mt-6">
+        <input type="hidden" name="back" th:value="${back}">
+        <fieldset>
+            <legend class="font-semibold">Choose an exercise</legend>
+            <div class="mt-3 grid gap-2">
+                <label th:each="o, st : ${swap.options}" class="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-border p-3 has-checked:border-accent has-checked:bg-accent-soft">
+                    <input type="radio" name="trainingExerciseId" th:value="${o.id}" th:checked="${st.first}" class="size-4 accent-accent" required>
+                    <span th:text="${o.name}">Dumbbell bench press</span>
+                </label>
+            </div>
+        </fieldset>
+        <button type="submit" class="btn-primary mt-4">Swap</button>
+    </form>
+</main>
+</body>
+</html>

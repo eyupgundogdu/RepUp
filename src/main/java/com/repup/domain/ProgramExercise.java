@@ -52,6 +52,14 @@ public class ProgramExercise {
         this.restSeconds = (short) restSeconds;
     }
 
+    /** FR-18: replace the exercise with another one of the same movement pattern. */
+    public void swapExercise(TrainingExercise replacement) {
+        if (replacement.getPattern() != exercise.getPattern()) {
+            throw new IllegalArgumentException("A swap must keep the same movement pattern");
+        }
+        this.exercise = replacement;
+    }
+
     public Long getId() { return id; }
     public ProgramDay getDay() { return day; }
     public TrainingExercise getExercise() { return exercise; }

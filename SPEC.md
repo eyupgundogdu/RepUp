@@ -26,7 +26,7 @@ Keep this table in sync with the implementation; it is the backbone of the repor
 | Responsive design | Mobile-first Tailwind CSS; compact header and scrollable tab navigation in the logged-in area; every page checked at 360 px and desktop, light and dark ✅ |
 | SEO optimisation | Server-side rendering, unique titles/meta descriptions, clean slugs, canonical URLs, Open Graph/Twitter, JSON-LD (Organization, WebSite + SearchAction, BreadcrumbList), generated `sitemap.xml` and `robots.txt`, `noindex` on private pages, gzip + long caching ✅ · Lighthouse run and Search Console: to do on the live site |
 | Database communication | PostgreSQL (Neon) via Spring Data JPA; schema versioned with Flyway migrations V1–V5 ✅ |
-| UI/UX best practices | Hevy-style logging flow (Previous / kg / reps / ✓), rest timer, weight suggestions, dark mode, 44 px tap targets, friendly error pages ✅ · usability test with real users: to do |
+| UI/UX best practices | Hevy-style logging flow (Previous / kg / reps / ✓), rest timer, weight suggestions, exercise swap (FR-18), landing page with real app screenshots (FR-1), dark mode, 44 px tap targets, friendly error pages ✅ · usability test with real users: to do |
 | MO4 web security (learning outcome) | BCrypt, CSRF tokens (also on JSON via `X-CSRF-TOKEN`), XSS-safe templating + jsoup sanitising, parameterised JPQL, ownership checks in every service query (404 for other users), CSP/referrer/frame headers, login rate limiting (5 failures → 15 min), secrets in env vars ✅ |
 | MO2 accessibility + usability testing | Labels and fieldsets on all forms, skip link, keyboard-usable controls, `aria-live` timer, chart with text alternative and data table ✅ · axe/Lighthouse check and task-based usability test with 3–5 users + SUS: to do |
 
