@@ -48,6 +48,9 @@ class AuthControllerTest {
     @MockitoBean
     private UserDetailsService userDetailsService;
 
+    @MockitoBean
+    private com.repup.service.MuscleMapService muscleMaps;
+
     @Test
     void appPagesRequireLogin() throws Exception {
         mockMvc.perform(get("/app"))

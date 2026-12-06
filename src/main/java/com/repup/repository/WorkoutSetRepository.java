@@ -27,4 +27,11 @@ public interface WorkoutSetRepository extends JpaRepository<WorkoutSet, Long> {
             order by s.startedAt, ws.setNumber
             """)
     List<WorkoutSet> findFinishedByUserAndExercise(@Param("userId") Long userId, @Param("exerciseId") Long exerciseId);
+
+    /** Every set this user logged since the given moment (the weekly muscle heatmap). */
+    @Query("""
+            select ws from WorkoutSet ws join fetch ws.exercise join ws.session s
+            where s.user.id = :userId and s.startedAt >= :since
+            """)
+    List<WorkoutSet> findByUserSince(@Param("userId") Long userId, @Param("since") java.time.Instant since);
 }

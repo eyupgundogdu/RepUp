@@ -121,3 +121,35 @@
 @media (width < 40rem) {
   body:has(.bottom-tabs) > footer { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
 }
+
+/*
+ * Muscle heatmap (templates/fragments/musclemap.html). Blue = low, green = good, red = very high;
+ * the colours are never the only signal (legend text, tooltips and a data table carry the same info).
+ */
+:root {
+  --mm-body: #EDE6DF;
+  --mm-none: #D6CEC6;
+  --mm-low: #2563EB;
+  --mm-good: #16A34A;
+  --mm-high: #DC2626;
+}
+.dark {
+  --mm-body: #2A2420;
+  --mm-none: #3D3530;
+  --mm-low: #60A5FA;
+  --mm-good: #4ADE80;
+  --mm-high: #F87171;
+}
+.musclemap .mm-body { fill: var(--mm-body); }
+.musclemap g:not(.mm-body) { stroke: var(--bg); stroke-width: 1.5; transition: fill 0.4s; }
+.mm-none { fill: var(--mm-none); background: var(--mm-none); }
+.mm-low { fill: var(--mm-low); background: var(--mm-low); }
+.mm-good { fill: var(--mm-good); background: var(--mm-good); }
+.mm-high { fill: var(--mm-high); background: var(--mm-high); }
+.mm-primary { fill: var(--accent); }
+.mm-secondary { fill: var(--accent); fill-opacity: 0.45; }
+.mm-caption { fill: var(--muted); font-size: 13px; }
+.mm-swatch { display: inline-block; width: 1rem; height: 1rem; border-radius: 0.25rem; flex: none; }
+@media (prefers-reduced-motion: reduce) {
+  .musclemap g { transition: none !important; }
+}

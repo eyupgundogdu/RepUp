@@ -50,6 +50,7 @@ class OnboardingControllerTest {
     @MockitoBean private UserDetailsService userDetailsService;
     @MockitoBean private UserService userService;
     @MockitoBean private ProgramService programService;
+    @MockitoBean private com.repup.service.MuscleMapService muscleMaps;
     @Autowired private MockMvc mockMvc;
 
     private AppUser sam;
@@ -58,6 +59,7 @@ class OnboardingControllerTest {
     void setUp() {
         sam = new AppUser("sam@example.com", "hash", "Sam");
         ReflectionTestUtils.setField(sam, "id", 7L);
+        when(muscleMaps.thisWeek(any())).thenReturn(new com.repup.service.MuscleLoad().toView());
         when(userService.getByEmail("sam@example.com")).thenReturn(sam);
         when(programService.currentAnswers(7L)).thenReturn(OnboardingForm.empty());
     }

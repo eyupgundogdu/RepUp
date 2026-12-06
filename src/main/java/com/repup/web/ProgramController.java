@@ -20,10 +20,13 @@ public class ProgramController {
 
     private final UserService userService;
     private final ProgramService programService;
+    private final com.repup.service.MuscleMapService muscleMaps;
 
-    public ProgramController(UserService userService, ProgramService programService) {
+    public ProgramController(UserService userService, ProgramService programService,
+                             com.repup.service.MuscleMapService muscleMaps) {
         this.userService = userService;
         this.programService = programService;
+        this.muscleMaps = muscleMaps;
     }
 
     @GetMapping("/app/program")
@@ -34,6 +37,7 @@ public class ProgramController {
             return "redirect:/app/onboarding";
         }
         model.addAttribute("program", program.get());
+        muscleMaps.plannedForActiveProgram(user.getId()).ifPresent(m -> model.addAttribute("plannedMap", m));
         return "app/program";
     }
 

@@ -16,11 +16,14 @@ public class AppController {
     private final UserService userService;
     private final ProgramService programService;
     private final WorkoutService workoutService;
+    private final com.repup.service.MuscleMapService muscleMaps;
 
-    public AppController(UserService userService, ProgramService programService, WorkoutService workoutService) {
+    public AppController(UserService userService, ProgramService programService, WorkoutService workoutService,
+                         com.repup.service.MuscleMapService muscleMaps) {
         this.userService = userService;
         this.programService = programService;
         this.workoutService = workoutService;
+        this.muscleMaps = muscleMaps;
     }
 
     @GetMapping("/app")
@@ -32,6 +35,7 @@ public class AppController {
         }
         model.addAttribute("user", user);
         model.addAttribute("dashboard", workoutService.dashboard(user.getId()));
+        model.addAttribute("weekMap", muscleMaps.thisWeek(user.getId()));
         model.addAttribute("syncTheme", userService.theme(user.getId())); // apply the account's theme after login
         return "app/dashboard";
     }

@@ -19,6 +19,8 @@
         <a th:href="@{/app/onboarding}" class="btn-secondary">Change programme</a>
     </div>
 
+    <div th:if="${plannedMap}" class="mt-8" th:insert="~{fragments/musclemap :: heatmap(${plannedMap}, 'Weekly muscle balance', 'How many sets each muscle gets per week if you train every day of this programme once.')}"></div>
+
     <div class="mt-8 grid gap-6 lg:grid-cols-2">
         <section th:each="day, stat : ${program.days}" class="card" th:attr="aria-labelledby='day-' + ${day.id}">
             <h2 th:id="'day-' + ${day.id}" class="text-lg font-semibold">

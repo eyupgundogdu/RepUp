@@ -35,6 +35,12 @@ public class TrainingExercise {
     @Column(name = "is_compound")
     private boolean compound;
 
+    @Column(name = "primary_muscles")
+    private String primaryMuscles = "";
+
+    @Column(name = "secondary_muscles")
+    private String secondaryMuscles = "";
+
     @Enumerated(EnumType.STRING)
     @Column(name = "min_level")
     private Level minLevel;
@@ -83,6 +89,8 @@ public class TrainingExercise {
     public String getName() { return name; }
     public MovementPattern getPattern() { return pattern; }
     public boolean isCompound() { return compound; }
+    public java.util.List<MuscleGroup> getPrimaryMuscles() { return MuscleGroup.parseList(primaryMuscles); }
+    public java.util.List<MuscleGroup> getSecondaryMuscles() { return MuscleGroup.parseList(secondaryMuscles); }
     public Level getMinLevel() { return minLevel; }
     public BigDecimal getLoadIncrementKg() { return loadIncrementKg; }
     public int getSortOrder() { return sortOrder; }

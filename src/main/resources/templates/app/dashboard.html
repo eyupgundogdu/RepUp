@@ -39,6 +39,8 @@
         </p>
     </section>
 
+    <div class="mt-4" th:insert="~{fragments/musclemap :: heatmap(${weekMap}, 'Muscles this week', 'Sets you logged since Monday for each muscle group. Tap or hover a muscle for the number.')}"></div>
+
     <p class="mt-6 flex flex-wrap gap-3">
         <a th:href="@{/app/program}" class="btn-secondary">My programme</a>
     </p>

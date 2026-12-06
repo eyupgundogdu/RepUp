@@ -1,0 +1,65 @@
+<!--/*
+  Body diagram with a colour per muscle group.
+  - diagram(mm, label): just the SVG (exercise cards and pages).
+  - heatmap(mm, heading, intro): the SVG with a legend, hints and a data table (screen readers,
+    and anyone who can't tell the colours apart).
+  mm is a MuscleMapView. Colours are CSS classes (mm-low, mm-good, ...) defined in app.css.
+*/-->
+<th:block th:fragment="diagram(mm, label)">
+    <svg viewBox="0 0 460 440" role="img" class="musclemap h-auto w-full" th:attr="aria-label=${label}">
+      <g class="mm-body"><ellipse cx="110" cy="36" rx="20" ry="25"/><path d="M101 58 L119 58 L121 74 L99 74 Z"/><ellipse cx="49" cy="188" rx="8" ry="25"/><ellipse cx="171" cy="188" rx="8" ry="25"/><ellipse cx="45" cy="224" rx="7" ry="9"/><ellipse cx="175" cy="224" rx="7" ry="9"/><path d="M85 204 L135 204 L131 230 L110 240 L89 230 Z"/><ellipse cx="92" cy="330" rx="10" ry="8"/><ellipse cx="128" cy="330" rx="10" ry="8"/><path d="M80 412 L100 412 L102 424 L76 424 Z"/><path d="M 140 412 L 120 412 L 118 424 L 144 424 Z"/><ellipse cx="350" cy="36" rx="20" ry="25"/><path d="M341 58 L359 58 L361 74 L339 74 Z"/><ellipse cx="289" cy="188" rx="8" ry="25"/><ellipse cx="411" cy="188" rx="8" ry="25"/><ellipse cx="285" cy="224" rx="7" ry="9"/><ellipse cx="415" cy="224" rx="7" ry="9"/><path d="M325 204 L375 204 L371 230 L350 240 L329 230 Z"/><ellipse cx="332" cy="330" rx="10" ry="8"/><ellipse cx="368" cy="330" rx="10" ry="8"/><path d="M320 412 L340 412 L342 424 L316 424 Z"/><path d="M 380 412 L 360 412 L 358 424 L 384 424 Z"/></g>
+      <g th:class="${mm.css('TRAPS')}"><title th:text="${mm.title('TRAPS')}">TRAPS</title><path d="M100 66 L76 80 L100 79 Z"/><path d="M 120 66 L 144 80 L 120 79 Z"/><path d="M350 60 L320 82 L336 98 L350 142 L364 98 L380 82 Z"/></g>
+      <g th:class="${mm.css('SHOULDERS')}"><title th:text="${mm.title('SHOULDERS')}">SHOULDERS</title><ellipse cx="64" cy="96" rx="15" ry="17" transform="rotate(-15 64 96)"/><ellipse cx="156" cy="96" rx="15" ry="17" transform="rotate(15 156 96)"/><ellipse cx="304" cy="96" rx="15" ry="17" transform="rotate(-15 304 96)"/><ellipse cx="396" cy="96" rx="15" ry="17" transform="rotate(15 396 96)"/></g>
+      <g th:class="${mm.css('CHEST')}"><title th:text="${mm.title('CHEST')}">CHEST</title><path d="M108 84 L80 86 Q70 102 77 122 Q94 130 108 124 Z"/><path d="M 112 84 L 140 86 Q 150 102 143 122 Q 126 130 112 124 Z"/></g>
+      <g th:class="${mm.css('BICEPS')}"><title th:text="${mm.title('BICEPS')}">BICEPS</title><ellipse cx="57" cy="136" rx="9" ry="21" transform="rotate(10 57 136)"/><ellipse cx="163" cy="136" rx="9" ry="21" transform="rotate(-10 163 136)"/></g>
+      <g th:class="${mm.css('ABS')}"><title th:text="${mm.title('ABS')}">ABS</title><path d="M95 130 L108 130 L108 202 L97 200 Z"/><path d="M 125 130 L 112 130 L 112 202 L 123 200 Z"/></g>
+      <g th:class="${mm.css('OBLIQUES')}"><title th:text="${mm.title('OBLIQUES')}">OBLIQUES</title><path d="M92 132 L79 128 Q75 160 83 200 L94 202 Z"/><path d="M 128 132 L 141 128 Q 145 160 137 200 L 126 202 Z"/></g>
+      <g th:class="${mm.css('QUADS')}"><title th:text="${mm.title('QUADS')}">QUADS</title><path d="M86 232 Q73 270 80 318 L102 320 Q108 280 106 242 Z"/><path d="M 134 232 Q 147 270 140 318 L 118 320 Q 112 280 114 242 Z"/></g>
+      <g th:class="${mm.css('CALVES')}"><title th:text="${mm.title('CALVES')}">CALVES</title><path d="M82 342 Q77 372 85 408 L98 408 Q102 372 100 342 Z"/><path d="M 138 342 Q 143 372 135 408 L 122 408 Q 118 372 120 342 Z"/><path d="M325 340 Q314 366 329 404 L341 404 Q348 366 343 340 Z"/><path d="M 375 340 Q 386 366 371 404 L 359 404 Q 352 366 357 340 Z"/></g>
+      <g th:class="${mm.css('LATS')}"><title th:text="${mm.title('LATS')}">LATS</title><path d="M335 102 L317 110 Q314 150 333 178 L347 184 L347 148 Z"/><path d="M 365 102 L 383 110 Q 386 150 367 178 L 353 184 L 353 148 Z"/></g>
+      <g th:class="${mm.css('TRICEPS')}"><title th:text="${mm.title('TRICEPS')}">TRICEPS</title><ellipse cx="297" cy="136" rx="9" ry="21" transform="rotate(10 297 136)"/><ellipse cx="403" cy="136" rx="9" ry="21" transform="rotate(-10 403 136)"/></g>
+      <g th:class="${mm.css('LOWER_BACK')}"><title th:text="${mm.title('LOWER_BACK')}">LOWER_BACK</title><path d="M334 182 L348 186 L348 206 L333 206 Z"/><path d="M 366 182 L 352 186 L 352 206 L 367 206 Z"/></g>
+      <g th:class="${mm.css('GLUTES')}"><title th:text="${mm.title('GLUTES')}">GLUTES</title><ellipse cx="337" cy="224" rx="15" ry="18"/><ellipse cx="363" cy="224" rx="15" ry="18"/></g>
+      <g th:class="${mm.css('HAMSTRINGS')}"><title th:text="${mm.title('HAMSTRINGS')}">HAMSTRINGS</title><path d="M323 246 Q317 284 325 318 L345 318 Q349 282 347 248 Z"/><path d="M 377 246 Q 383 284 375 318 L 355 318 Q 351 282 353 248 Z"/></g>
+      <text x="110" y="438" text-anchor="middle" class="mm-caption">Front</text><text x="350" y="438" text-anchor="middle" class="mm-caption">Back</text>
+    </svg>
+</th:block>
+
+<section th:fragment="heatmap(mm, heading, intro)" class="card" aria-labelledby="heatmap-heading">
+    <h2 id="heatmap-heading" class="text-lg font-semibold" th:text="${heading}">Muscles this week</h2>
+    <p class="mt-1 text-sm text-muted" th:text="${intro}">Sets per muscle group.</p>
+    <div class="mt-4 grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_16rem]">
+        <div class="mx-auto w-full max-w-md">
+            <th:block th:replace="~{:: diagram(${mm}, ${heading})}"></th:block>
+        </div>
+        <div>
+            <ul class="grid grid-cols-2 gap-2 text-sm md:grid-cols-1" aria-label="Colour legend">
+                <li class="flex items-center gap-2"><span class="mm-swatch mm-none" aria-hidden="true"></span>Not trained</li>
+                <li class="flex items-center gap-2"><span class="mm-swatch mm-low" aria-hidden="true"></span>Low (under 10 sets)</li>
+                <li class="flex items-center gap-2"><span class="mm-swatch mm-good" aria-hidden="true"></span>Good (10–20 sets)</li>
+                <li class="flex items-center gap-2"><span class="mm-swatch mm-high" aria-hidden="true"></span>Very high (over 20)</li>
+            </ul>
+            <p th:unless="${mm.highMuscles().isEmpty()}" class="mt-4 text-sm">
+                <strong>Very high:</strong> <span th:text="${#strings.listJoin(mm.highMuscles(), ', ')}">Chest</span>. Think about fewer sets here.
+            </p>
+            <p th:unless="${mm.lowMuscles().isEmpty()}" class="mt-4 text-sm">
+                <strong>Could use more:</strong> <span th:text="${#strings.listJoin(mm.lowMuscles(), ', ')}">Calves</span>.
+            </p>
+        </div>
+    </div>
+    <details class="mt-4 text-sm">
+        <summary class="cursor-pointer font-medium text-accent">Show as a table</summary>
+        <table class="mt-2 w-full text-left">
+            <caption class="sr-only" th:text="${heading}">Sets per muscle</caption>
+            <thead><tr class="text-muted"><th scope="col" class="py-1 font-medium">Muscle</th><th scope="col" class="py-1 font-medium">Sets</th><th scope="col" class="py-1 font-medium">Level</th></tr></thead>
+            <tbody>
+            <tr th:each="e : ${mm.entries()}" class="border-t border-border">
+                <td class="py-1" th:text="${e.label()}">Chest</td>
+                <td class="py-1" th:text="${e.setsText()}">12</td>
+                <td class="py-1" th:text="${e.level().getLabel()}">Good</td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="mt-2 text-muted">A set counts fully for the main muscle and half for helping muscles. The 10–20 sets range is a common guideline for muscle growth.</p>
+    </details>
+</section>
