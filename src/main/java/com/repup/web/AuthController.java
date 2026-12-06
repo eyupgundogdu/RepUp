@@ -49,11 +49,13 @@ public class AuthController {
         try {
             userService.register(form);
         } catch (EmailAlreadyUsedException e) {
-            result.rejectValue("email", "duplicate", "An account with this email already exists. Log in instead?");
+            result.rejectValue("email", "duplicate", "An account with this email already exists.");
+            request.setAttribute("emailTaken", true); // the page then shows a "Log in instead" link
             return "auth/register";
         }
         // Log the new user straight in, through Spring Security (a new session id is issued).
         request.login(UserService.normaliseEmail(form.email()), form.password());
+        Toasts.add(request, "Your account is ready. Welcome to RepUp!");
         return "redirect:/app";
     }
 

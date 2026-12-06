@@ -207,3 +207,9 @@
   .js-reveal .reveal { opacity: 1; transform: none; transition: none; }
 }
 .dark-diagram .mm-caption { fill: #A9B8D3; }
+
+/* One-time pop-up message (layout.html, js/theme.js). */
+.toast { animation: toast-in 0.3s ease-out; transition: opacity 0.3s, transform 0.3s; }
+.toast.is-hiding { opacity: 0; transform: translateY(-8px); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; transition: none; } }

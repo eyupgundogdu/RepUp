@@ -60,3 +60,15 @@
 
     updateLabel();
 })();
+
+// One-time pop-up message (e.g. "You're logged in"): close button, and it hides itself after 4 s.
+(function () {
+  const toast = document.getElementById('toast');
+  if (!toast) return;
+  const hide = () => {
+    toast.classList.add('is-hiding');
+    setTimeout(() => toast.remove(), 300);
+  };
+  toast.querySelector('.toast-close').addEventListener('click', hide);
+  setTimeout(hide, 4000);
+})();

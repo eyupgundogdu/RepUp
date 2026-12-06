@@ -11,7 +11,8 @@
             <label for="email" class="field-label">Email</label>
             <input id="email" th:field="*{email}" type="email" autocomplete="email" required class="field-input"
                    th:attr="aria-invalid=${#fields.hasErrors('email')},aria-describedby=${#fields.hasErrors('email')} ? 'email-error'">
-            <p th:if="${#fields.hasErrors('email')}" id="email-error" class="field-error" th:errors="*{email}">Error</p>
+            <p th:if="${#fields.hasErrors('email')}" id="email-error" class="field-error"><span th:errors="*{email}">Error</span>
+                <a th:if="${emailTaken}" th:href="@{/login}" class="font-semibold">Log in instead</a></p>
         </div>
         <div>
             <label for="displayName" class="field-label">Display name</label>

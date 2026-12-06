@@ -96,7 +96,19 @@ class AuthControllerTest {
                         .param("password", "longenough")
                         .param("confirmPassword", "longenough"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("An account with this email already exists")));
+                .andExpect(content().string(containsString("An account with this email already exists")))
+                .andExpect(content().string(containsString(">Log in instead</a>")));
+    }
+
+    @Test
+    void oneTimeMessageIsShownOnceAsAPopUp() throws Exception {
+        org.springframework.mock.web.MockHttpSession session = new org.springframework.mock.web.MockHttpSession();
+        session.setAttribute("repup.toast", "You're logged in. Welcome back!");
+        mockMvc.perform(get("/login").session(session))
+                .andExpect(content().string(containsString("id=\"toast\" role=\"status\"")))
+                .andExpect(content().string(containsString("You&#39;re logged in. Welcome back!")));
+        mockMvc.perform(get("/login").session(session))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("id=\"toast\""))));
     }
 
     @Test

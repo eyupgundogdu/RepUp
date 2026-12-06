@@ -238,3 +238,9 @@ Every significant technical choice, with its reasoning. This file is the main so
 - Alternatives considered: no manual sync (weekly schedule only); rest time only per exercise.
 - Why: both were promised in SPEC (§5, FR-17). The admin role is set directly in the database, so no admin UI for roles is needed.
 - Trade-offs: rest settings overwrite per-exercise rest times in the active programme.
+
+## Success pop-up (toast) after login and registration
+- Decision: after logging in or creating an account, the next page shows a small pop-up ("You're logged in. Welcome back!") that closes itself after 4 seconds; the message is kept in the session for exactly one page view.
+- Alternatives considered: a "Login successful, redirecting…" page; a `?welcome` URL parameter.
+- Why: a redirect page makes every login slower and adds nothing; the session works no matter where Spring Security sends the user (the page they asked for, or the dashboard). The pop-up uses `role="status"`, so screen readers announce it without moving focus.
+- Trade-offs: needs a session (already used for login).

@@ -88,6 +88,7 @@ public class SecurityConfig {
         target.setDefaultTargetUrl("/app");
         return (request, response, authentication) -> {
             loginAttempts.loginSucceeded(authentication.getName());
+            com.repup.web.Toasts.add(request, "You're logged in. Welcome back!");
             target.onAuthenticationSuccess(request, response, authentication);
         };
     }

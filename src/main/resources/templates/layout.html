@@ -85,6 +85,12 @@
     </div>
 </header>
 
+<div th:if="${toast}" id="toast" role="status" class="toast fixed inset-x-4 top-20 z-50 mx-auto flex max-w-sm items-center gap-3 rounded-2xl bg-navy px-4 py-3 text-sm font-medium text-white shadow-lg ring-1 ring-white/15">
+    <span class="grid size-7 shrink-0 place-items-center rounded-full bg-highlight text-on-highlight" aria-hidden="true">✓</span>
+    <span th:text="${toast}">You're logged in.</span>
+    <button type="button" class="toast-close ml-auto grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg hover:bg-white/10" aria-label="Close message">✕</button>
+</div>
+
 <div id="main" class="flex-1" tabindex="-1">
     <main th:replace="${content}">Page content</main>
 </div>
