@@ -19,7 +19,8 @@ class UserServiceTest {
 
     private final AppUserRepository repository = mock(AppUserRepository.class);
     private final PasswordEncoder encoder = PasswordEncoderFactories.createDelegatingPasswordEncoder();
-    private final UserService service = new UserService(repository, encoder);
+    private final com.repup.repository.UserProfileRepository profiles = mock(com.repup.repository.UserProfileRepository.class);
+    private final UserService service = new UserService(repository, encoder, profiles);
 
     @Test
     void registerStoresLowerCasedEmailAndBcryptHash() {
@@ -41,5 +42,28 @@ class UserServiceTest {
 
         assertThatThrownBy(() -> service.register(new RegistrationForm("SAM@example.com", "Sam", "secret123", "secret123")))
                 .isInstanceOf(EmailAlreadyUsedException.class);
+    }
+
+    @Test
+    void changePasswordNeedsTheCurrentPassword() {
+        AppUser sam = new AppUser("sam@example.com", encoder.encode("old-password"), "Sam");
+        when(repository.findByEmail("sam@example.com")).thenReturn(java.util.Optional.of(sam));
+
+        assertThat(service.changePassword("sam@example.com", "wrong", "new-password")).isFalse();
+        assertThat(encoder.matches("old-password", sam.getPasswordHash())).isTrue();
+
+        assertThat(service.changePassword("sam@example.com", "old-password", "new-password")).isTrue();
+        assertThat(encoder.matches("new-password", sam.getPasswordHash())).isTrue();
+    }
+
+    @Test
+    void deleteAccountNeedsThePassword() {
+        AppUser sam = new AppUser("sam@example.com", encoder.encode("old-password"), "Sam");
+        when(repository.findByEmail("sam@example.com")).thenReturn(java.util.Optional.of(sam));
+
+        assertThat(service.deleteAccount("sam@example.com", "wrong")).isFalse();
+        org.mockito.Mockito.verify(repository, org.mockito.Mockito.never()).delete(any());
+        assertThat(service.deleteAccount("sam@example.com", "old-password")).isTrue();
+        verify(repository).delete(sam);
     }
 }

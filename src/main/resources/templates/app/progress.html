@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(title='Progress | RepUp', description='Your progress per exercise.', content=~{::main})}">
+<body>
+<main class="mx-auto max-w-5xl px-4 py-10">
+    <nav th:replace="~{app/nav :: nav('progress')}"></nav>
+    <h1 class="text-3xl font-extrabold tracking-tight">Progress</h1>
+    <p class="mt-2 text-muted">Choose an exercise to see your strength over time.</p>
+    <p th:if="${exercises.isEmpty()}" class="card mt-6 text-muted">Finish a workout to start tracking your progress.</p>
+    <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+        <li th:each="e : ${exercises}">
+            <a th:href="@{/app/progress/{s}(s=${e.slug})}" class="card flex items-center justify-between p-4 text-text no-underline hover:border-accent hover:no-underline">
+                <span class="font-semibold" th:text="${e.name}">Bench press</span>
+                <span class="text-sm text-muted" th:text="${e.sessions} + (${e.sessions == 1} ? ' workout' : ' workouts') + ' · best ' + ${e.heaviestKg.toPlainString()} + ' kg'">3 workouts</span>
+            </a>
+        </li>
+    </ul>
+</main>
+</body>
+</html>

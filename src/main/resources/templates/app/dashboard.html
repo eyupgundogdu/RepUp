@@ -3,6 +3,7 @@
       th:replace="~{layout :: page(title='Dashboard | RepUp', description='Your RepUp training dashboard.', content=~{::main})}">
 <body>
 <main class="mx-auto max-w-5xl px-4 py-10" th:with="d=${dashboard}">
+    <nav th:replace="~{app/nav :: nav('dashboard')}"></nav>
     <h1 class="text-3xl font-extrabold tracking-tight">Hi, <span th:text="${user.displayName}">athlete</span></h1>
     <p th:if="${param.discarded}" class="alert mt-4" role="status">The empty workout was discarded.</p>
 

@@ -13,6 +13,13 @@ public interface WorkoutSetRepository extends JpaRepository<WorkoutSet, Long> {
     /** A set is only found if its workout belongs to this user. */
     Optional<WorkoutSet> findByIdAndSessionUserId(Long id, Long userId);
 
+    /** Catalogue exercises this user has logged in finished workouts, for the progress overview. */
+    @Query("""
+            select distinct ws.exercise from WorkoutSet ws join ws.session s
+            where s.user.id = :userId and s.finishedAt is not null
+            """)
+    List<com.repup.domain.TrainingExercise> findLoggedExercises(@Param("userId") Long userId);
+
     /** All finished sets of one exercise for one user, oldest first (progress charts, PRs). */
     @Query("""
             select ws from WorkoutSet ws join ws.session s

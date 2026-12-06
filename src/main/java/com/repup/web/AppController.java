@@ -32,6 +32,7 @@ public class AppController {
         }
         model.addAttribute("user", user);
         model.addAttribute("dashboard", workoutService.dashboard(user.getId()));
+        model.addAttribute("syncTheme", userService.theme(user.getId())); // apply the account's theme after login
         return "app/dashboard";
     }
 }

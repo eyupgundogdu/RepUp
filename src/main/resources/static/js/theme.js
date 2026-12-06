@@ -27,6 +27,15 @@
         } catch (e) {
             // Storage blocked (private mode): the choice lasts until the page is reloaded.
         }
+        // Logged-in users: also save the choice in their profile, so other devices follow it.
+        if (root.dataset.loggedIn === 'true') {
+            const token = document.querySelector('meta[name="_csrf"]');
+            const header = document.querySelector('meta[name="_csrf_header"]');
+            const headers = { 'Content-Type': 'application/json' };
+            if (token && header) headers[header.content] = token.content;
+            fetch('/api/settings/theme', { method: 'POST', headers: headers,
+                body: JSON.stringify({ theme: dark ? 'DARK' : 'LIGHT' }) }).catch(function () {});
+        }
         updateLabel();
     });
 
@@ -37,6 +46,17 @@
             updateLabel();
         }
     });
+
+    // After login or saving Settings, the server tells us the theme stored in the user's profile
+    // (data-sync-theme on <html>); copy it into localStorage so every device follows the account.
+    const synced = root.dataset.syncTheme;
+    if (synced === 'LIGHT' || synced === 'DARK' || synced === 'SYSTEM') {
+        try {
+            if (synced === 'SYSTEM') localStorage.removeItem('theme');
+            else localStorage.setItem('theme', synced.toLowerCase());
+        } catch (e) { /* storage blocked */ }
+        root.classList.toggle('dark', synced === 'DARK' || (synced === 'SYSTEM' && systemDark.matches));
+    }
 
     updateLabel();
 })();

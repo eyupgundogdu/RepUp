@@ -19,6 +19,8 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
 
     List<WorkoutSession> findByUserIdAndFinishedAtIsNotNullOrderByStartedAtDesc(Long userId, Pageable pageable);
 
+    org.springframework.data.domain.Page<WorkoutSession> findByUserIdAndFinishedAtIsNotNull(Long userId, Pageable pageable);
+
     long countByUserIdAndFinishedAtIsNotNullAndStartedAtAfter(Long userId, Instant after);
 
     /** Finished sessions of this user that contain the exercise, newest first (for "Previous" and suggestions). */

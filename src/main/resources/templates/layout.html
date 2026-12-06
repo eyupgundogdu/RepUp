@@ -4,7 +4,8 @@
     <html th:replace="~{layout :: page(title='...', description='...', content=~{::main})}">
   and only writes its own <main> element.
 */-->
-<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, description, content)">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, description, content)"
+      th:attr="data-sync-theme=${syncTheme},data-logged-in=${loggedIn}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

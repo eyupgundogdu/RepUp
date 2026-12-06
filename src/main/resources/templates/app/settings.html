@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(title='Settings | RepUp', description='Your RepUp settings.', content=~{::main})}">
+<body>
+<main class="mx-auto max-w-2xl px-4 py-10">
+    <nav th:replace="~{app/nav :: nav('settings')}"></nav>
+    <h1 class="text-3xl font-extrabold tracking-tight">Settings</h1>
+    <p th:if="${saved}" class="alert mt-4" role="status" th:text="${saved}">Saved.</p>
+
+    <section class="card mt-6" aria-labelledby="profile-heading">
+        <h2 id="profile-heading" class="text-lg font-semibold">Profile</h2>
+        <form th:action="@{/app/settings/profile}" th:object="${profileForm}" method="post" class="mt-4 space-y-5" novalidate>
+            <div>
+                <label for="displayName" class="field-label">Display name</label>
+                <input id="displayName" th:field="*{displayName}" maxlength="60" class="field-input"
+                       th:attr="aria-invalid=${#fields.hasErrors('displayName')}">
+                <p th:if="${#fields.hasErrors('displayName')}" class="field-error" th:errors="*{displayName}">Error</p>
+            </div>
+            <div>
+                <label for="theme" class="field-label">Theme</label>
+                <select id="theme" th:field="*{theme}" class="field-input">
+                    <option value="SYSTEM">Same as my device</option>
+                    <option value="LIGHT">Light</option>
+                    <option value="DARK">Dark</option>
+                </select>
+            </div>
+            <button type="submit" class="btn-primary">Save</button>
+        </form>
+    </section>
+
+    <section class="card mt-6" aria-labelledby="password-heading">
+        <h2 id="password-heading" class="text-lg font-semibold">Change password</h2>
+        <form th:action="@{/app/settings/password}" th:object="${passwordForm}" method="post" class="mt-4 space-y-5" novalidate>
+            <div>
+                <label for="currentPassword" class="field-label">Current password</label>
+                <input id="currentPassword" type="password" name="currentPassword" autocomplete="current-password" class="field-input"
+                       th:attr="aria-invalid=${#fields.hasErrors('currentPassword')}">
+                <p th:if="${#fields.hasErrors('currentPassword')}" class="field-error" th:errors="*{currentPassword}">Error</p>
+            </div>
+            <div>
+                <label for="newPassword" class="field-label">New password</label>
+                <input id="newPassword" type="password" name="newPassword" autocomplete="new-password" class="field-input"
+                       th:attr="aria-invalid=${#fields.hasErrors('newPassword')}">
+                <p th:if="${#fields.hasErrors('newPassword')}" class="field-error" th:errors="*{newPassword}">Error</p>
+            </div>
+            <div>
+                <label for="confirmPassword" class="field-label">Repeat new password</label>
+                <input id="confirmPassword" type="password" name="confirmPassword" autocomplete="new-password" class="field-input"
+                       th:attr="aria-invalid=${#fields.hasErrors('passwordConfirmed')}">
+                <p th:if="${#fields.hasErrors('passwordConfirmed')}" class="field-error" th:errors="*{passwordConfirmed}">Error</p>
+            </div>
+            <button type="submit" class="btn-primary">Change password</button>
+        </form>
+    </section>
+
+    <section class="card mt-6" aria-labelledby="programme-heading">
+        <h2 id="programme-heading" class="text-lg font-semibold">Programme</h2>
+        <p class="mt-2 text-sm text-muted">Changed your goal, schedule or gym? Answer the questions again to get a new programme. Your history is kept.</p>
+        <p class="mt-4"><a th:href="@{/app/onboarding}" class="btn-secondary">Redo onboarding</a></p>
+    </section>
+
+    <section id="delete" class="card mt-6 border-red-600/40" aria-labelledby="delete-heading">
+        <h2 id="delete-heading" class="text-lg font-semibold">Delete account</h2>
+        <p class="mt-2 text-sm text-muted">This permanently deletes your account, programmes and workouts. It cannot be undone.</p>
+        <p th:if="${deleteError}" class="field-error" role="alert" th:text="${deleteError}">Error</p>
+        <form th:action="@{/app/settings/delete}" method="post" class="mt-4 space-y-4">
+            <div>
+                <label for="deletePassword" class="field-label">Type your password to confirm</label>
+                <input id="deletePassword" type="password" name="password" autocomplete="current-password" required class="field-input">
+            </div>
+            <button type="submit" class="inline-flex min-h-11 cursor-pointer items-center rounded-xl bg-red-700 px-5 font-semibold text-white hover:bg-red-800">Delete my account</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

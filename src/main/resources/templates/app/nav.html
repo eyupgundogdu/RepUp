@@ -1,0 +1,11 @@
+<!--/* Secondary navigation for the logged-in area. Usage: <nav th:replace="~{app/nav :: nav('history')}"></nav> */-->
+<nav th:fragment="nav(active)" aria-label="My training" class="-mx-4 mb-6 overflow-x-auto px-4">
+    <ul class="flex gap-1 whitespace-nowrap text-sm font-medium">
+        <li th:each="item : ${ {{'dashboard','/app','Dashboard'},{'program','/app/program','Programme'},{'history','/app/history','History'},{'progress','/app/progress','Progress'},{'settings','/app/settings','Settings'}} }">
+            <a th:href="@{${item[1]}}" th:text="${item[2]}"
+               th:attr="aria-current=${item[0] == active} ? 'page'"
+               th:classappend="${item[0] == active} ? 'bg-accent-soft text-text' : 'text-muted'"
+               class="inline-flex min-h-11 items-center rounded-xl px-3 no-underline hover:bg-accent-soft hover:no-underline">Dashboard</a>
+        </li>
+    </ul>
+</nav>

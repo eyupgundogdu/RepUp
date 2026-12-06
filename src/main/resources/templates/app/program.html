@@ -3,6 +3,7 @@
       th:replace="~{layout :: page(title='My programme | RepUp', description='Your weekly training programme.', content=~{::main})}">
 <body>
 <main class="mx-auto max-w-5xl px-4 py-10">
+    <nav th:replace="~{app/nav :: nav('program')}"></nav>
     <div th:if="${param.created}" class="alert mb-6" role="status">Your new programme is ready. Train the days in order, with at least one rest day between hard sessions.</div>
 
     <div class="flex flex-wrap items-end justify-between gap-4">

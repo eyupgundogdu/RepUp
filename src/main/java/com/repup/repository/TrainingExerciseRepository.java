@@ -8,4 +8,5 @@ import java.util.List;
 public interface TrainingExerciseRepository extends JpaRepository<TrainingExercise, Long> {
     List<TrainingExercise> findAllByOrderBySortOrderAsc();
     List<TrainingExercise> findByLibraryExerciseIsNull();
+    java.util.Optional<TrainingExercise> findBySlug(String slug);
 }

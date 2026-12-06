@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(title='History | RepUp', description='Your finished workouts.', content=~{::main})}">
+<body>
+<main class="mx-auto max-w-5xl px-4 py-10">
+    <nav th:replace="~{app/nav :: nav('history')}"></nav>
+    <h1 class="text-3xl font-extrabold tracking-tight">Workout history</h1>
+    <p th:if="${items.totalElements == 0}" class="card mt-6 text-muted">No finished workouts yet. Your workouts appear here after you tap "Finish workout".</p>
+    <ul class="mt-6 space-y-3">
+        <li th:each="w : ${items.content}">
+            <a th:href="@{/app/history/{id}(id=${w.id})}" class="card flex flex-wrap items-center justify-between gap-2 p-4 text-text no-underline hover:border-accent hover:no-underline">
+                <span>
+                    <span class="block font-semibold" th:text="${w.dayName}">Upper A</span>
+                    <span class="block text-sm text-muted" th:text="${#temporals.format(w.startedAt, 'EEE d MMM yyyy')}">Sun 6 Dec 2026</span>
+                </span>
+                <span class="text-sm text-muted">
+                    <span th:text="${w.durationMinutes} + ' min'">50 min</span> ·
+                    <span th:text="${w.setCount} + ' sets'">15 sets</span> ·
+                    <span th:text="${w.volumeKg.toPlainString()} + ' kg'">4200 kg</span>
+                </span>
+            </a>
+        </li>
+    </ul>
+    <nav th:if="${items.totalPages > 1}" aria-label="Pagination" class="mt-6 flex justify-between">
+        <a th:if="${items.hasPrevious()}" th:href="@{/app/history(page=${page - 1})}" class="btn-secondary">&larr; Newer</a><span th:unless="${items.hasPrevious()}"></span>
+        <a th:if="${items.hasNext()}" th:href="@{/app/history(page=${page + 1})}" class="btn-secondary">Older &rarr;</a>
+    </nav>
+</main>
+</body>
+</html>

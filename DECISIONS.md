@@ -173,3 +173,14 @@ Every significant technical choice, with its reasoning. This file is the main so
 ## Retry an interrupted first wger sync
 - Decision: a finished sync writes a row to `wger_sync_run`; on start-up the app syncs again if no finished run exists.
 - Why: on Render a deploy can restart the app in the middle of the first sync, which would otherwise leave a half-filled library until the weekly run.
+
+## Self-hosted Chart.js 4.4.9 for progress charts
+- Decision: the Chart.js UMD file is committed under `static/js/vendor/` and loaded only on `/app/progress/{slug}`. Chart data is passed in a `<script type="application/json">` block and drawn by `progress.js`; colours are read from the theme's CSS variables.
+- Alternatives considered: loading Chart.js from a CDN; drawing SVG by hand; a server-side chart image.
+- Why: the CSP only allows scripts from our own origin, so a CDN would weaken it; Chart.js is well known, responsive and accessible enough with an `aria-label` plus a data table next to it.
+- Trade-offs: ~200 KB extra on that one page; the library has to be updated by hand.
+
+## Theme stored per account and per device
+- Decision: the header toggle saves the theme in localStorage (instant, works logged out) and, for logged-in users, also in `user_profile.theme` via `POST /api/settings/theme`. After login the dashboard copies the account theme into localStorage.
+- Why: SPEC FR-16 asks for both; the inline head script can only read localStorage, which keeps first paint flash-free.
+- Trade-offs: on a new device the first page after login may switch theme once.
