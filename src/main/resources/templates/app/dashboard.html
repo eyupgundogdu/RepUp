@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(title='Dashboard | RepUp', description='Your RepUp training dashboard.', content=~{::main})}">
+<body>
+<main class="mx-auto max-w-5xl px-4 py-10">
+    <h1 class="text-3xl font-extrabold tracking-tight">Hi, <span th:text="${user.displayName}">athlete</span></h1>
+    <p class="mt-2 text-muted">Your programme and workouts will appear here.</p>
+</main>
+</body>
+</html>

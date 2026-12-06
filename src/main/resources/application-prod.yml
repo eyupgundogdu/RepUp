@@ -6,6 +6,11 @@ server:
   # Render terminates HTTPS in front of the app; trust its X-Forwarded-* headers
   # so redirects and generated links use https.
   forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        # Only send the session cookie over HTTPS.
+        secure: true
 
 spring:
   datasource:

@@ -10,6 +10,13 @@ spring:
     locations: classpath:db/migration
 
 server:
+  servlet:
+    session:
+      # Log out after 30 minutes without activity (SPEC §12).
+      timeout: 30m
+      cookie:
+        http-only: true
+        same-site: lax
   error:
     # Never show stack traces or exception details to users.
     include-stacktrace: never
@@ -24,3 +31,5 @@ management:
 app:
   # Public address of the site, used later for canonical URLs and the sitemap.
   base-url: ${APP_BASE_URL:http://localhost:8080}
+  # Signs the "remember me" cookie. Set REMEMBER_ME_KEY in production so cookies survive restarts.
+  remember-me-key: ${REMEMBER_ME_KEY:${random.uuid}}

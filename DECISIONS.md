@@ -97,3 +97,21 @@ Every significant technical choice, with its reasoning. This file is the main so
 - Alternatives considered: Render's native Java runtime (not offered; Render runs Java through Docker); a single-stage image with JDK, Maven and Node; Spring Boot buildpacks (`spring-boot:build-image`).
 - Why: The final image contains only the JRE and the jar (smaller, fewer tools for an attacker), the CSS is always rebuilt from source so the git-ignored `app.css` never goes stale, and dependency downloads are cached in their own layer. A plain Dockerfile is easy to read and explain.
 - Trade-offs: Tests do not run during the Docker build, so `./mvnw test` must pass locally before pushing; the first build on Render takes a few minutes.
+
+## Session-based form login with Spring Security (instead of JWT tokens)
+- Decision: Users log in through a server-rendered form; Spring Security keeps the login in a server-side `HttpSession` identified by an `HttpOnly`, `SameSite=Lax` cookie (also `Secure` in production). Sessions time out after 30 minutes idle; an optional 14-day "remember me" cookie is signed with `REMEMBER_ME_KEY`.
+- Alternatives considered: Stateless JWT tokens stored in the browser; OAuth login with Google/GitHub.
+- Why: All pages are rendered on the same server, so a session cookie is the simplest and safest fit: JavaScript cannot read it (protects against token theft through XSS), logout really ends the session on the server, and Spring Security gives CSRF protection, session-fixation protection (new session id on login) and BCrypt hashing out of the box. JWTs suit separate front-end/API apps and are hard to revoke; OAuth adds a third-party dependency that the assignment does not need.
+- Trade-offs: Sessions live in server memory, so scaling to several servers would need a shared session store (e.g. Spring Session with the database). A redeploy logs everyone out unless "remember me" is used.
+
+## BCrypt password hashing via DelegatingPasswordEncoder
+- Decision: Passwords are hashed with BCrypt and stored as `{bcrypt}$2a$...`. The plain password is never stored or logged.
+- Alternatives considered: Argon2; SHA-256 with a salt.
+- Why: BCrypt is deliberately slow and salted, which makes stolen hashes expensive to crack, and it is Spring Security's default. The `{bcrypt}` prefix lets us move to a stronger algorithm later without breaking existing accounts. Plain SHA-256 is far too fast for passwords.
+- Trade-offs: Each login costs ~100 ms of CPU, which also slows brute-force attempts; Argon2 resists GPU cracking better but needs an extra library.
+
+## Content-Security-Policy with a script hash
+- Decision: Every response sends a CSP that only allows scripts, styles and fonts from our own origin, images also from wger.de, and the single inline theme script by its SHA-256 hash. `frame-ancestors 'none'` blocks clickjacking.
+- Alternatives considered: No CSP; allowing `'unsafe-inline'`; a per-request nonce.
+- Why: CSP is a second line of defence against XSS: even if an attacker managed to inject a `<script>`, the browser would refuse to run it. A hash is simpler than a nonce because the inline script never changes.
+- Trade-offs: The hash in `SecurityConfig` must be updated whenever the inline script changes; any future third-party script or CDN has to be added to the policy explicitly.

@@ -3,11 +3,14 @@ package com.repup.web;
 import com.repup.config.AppProperties;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 /**
- * Adds values every page layout needs, such as the canonical URL, to the model.
+ * Adds values every page layout needs to the model: the canonical URL, whether search engines
+ * may index the page, and whether someone is logged in (for the header links).
  * It also registers {@link AppProperties}, so controller tests ({@code @WebMvcTest}) get it too.
  */
 @ControllerAdvice
@@ -29,5 +32,18 @@ public class SeoModelAdvice {
     @ModelAttribute("canonicalUrl")
     public String canonicalUrl(HttpServletRequest request) {
         return appProperties.baseUrl() + request.getRequestURI();
+    }
+
+    /** Private and form pages are kept out of search results (SPEC §11). */
+    @ModelAttribute("noindex")
+    public boolean noindex(HttpServletRequest request) {
+        String path = request.getRequestURI();
+        return path.startsWith("/app") || path.equals("/login") || path.equals("/register");
+    }
+
+    @ModelAttribute("loggedIn")
+    public boolean loggedIn(Authentication authentication) {
+        return authentication != null && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken);
     }
 }

@@ -11,6 +11,9 @@
     <title th:text="${title}">RepUp</title>
     <meta name="description" th:content="${description}">
     <link rel="canonical" th:href="${canonicalUrl}">
+    <meta th:if="${noindex}" name="robots" content="noindex, nofollow">
+    <meta th:if="${_csrf != null}" name="_csrf" th:content="${_csrf.token}">
+    <meta th:if="${_csrf != null}" name="_csrf_header" th:content="${_csrf.headerName}">
     <!-- Applies the saved or OS theme before first paint, so the page never flashes the wrong theme.
          Keep it byte-for-byte identical: its SHA-256 hash will be allowed in the Content-Security-Policy. -->
     <script>(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}var d=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d);})();</script>
@@ -38,7 +41,16 @@
             RepUp
         </a>
         <nav aria-label="Main" class="flex items-center gap-1">
-            <!-- Exercises, Log in and Get started links are added in Week 2 when those pages exist. -->
+            <th:block th:unless="${loggedIn}">
+                <a th:href="@{/login}" class="inline-flex min-h-11 items-center rounded-xl px-3 font-medium text-text no-underline hover:bg-accent-soft hover:no-underline">Log in</a>
+                <a th:href="@{/register}" class="btn-primary hidden sm:inline-flex">Get started</a>
+            </th:block>
+            <th:block th:if="${loggedIn}">
+                <a th:href="@{/app}" class="inline-flex min-h-11 items-center rounded-xl px-3 font-medium text-text no-underline hover:bg-accent-soft hover:no-underline">My training</a>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="inline-flex min-h-11 cursor-pointer items-center rounded-xl px-3 font-medium text-muted hover:bg-accent-soft hover:text-text">Log out</button>
+                </form>
+            </th:block>
             <button id="theme-toggle" type="button" aria-label="Switch to dark mode"
                     class="grid size-11 cursor-pointer place-items-center rounded-xl text-muted hover:bg-accent-soft hover:text-text">
                 <!-- Moon in light mode, sun in dark mode -->

@@ -77,3 +77,31 @@
     @apply outline-2 outline-offset-2 outline-accent;
   }
 }
+
+/* Small reusable components, so templates stay readable. */
+@layer components {
+  .btn-primary {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-accent px-5 font-semibold text-on-accent no-underline hover:bg-accent-hover hover:no-underline;
+  }
+  .btn-secondary {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-border bg-surface px-5 font-semibold text-text no-underline hover:bg-accent-soft hover:no-underline;
+  }
+  .card {
+    @apply rounded-2xl border border-border bg-surface p-6;
+  }
+  .field-label {
+    @apply mb-1 block text-sm font-semibold;
+  }
+  .field-input {
+    @apply block min-h-11 w-full rounded-xl border border-border bg-bg px-3 text-base text-text;
+  }
+  .field-input[aria-invalid="true"] {
+    @apply border-red-600 dark:border-red-400;
+  }
+  .field-error {
+    @apply mt-1 text-sm text-red-700 dark:text-red-300;
+  }
+  .alert {
+    @apply rounded-xl border border-border bg-accent-soft px-4 py-3 text-sm;
+  }
+}
