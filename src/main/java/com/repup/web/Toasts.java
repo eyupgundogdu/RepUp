@@ -5,7 +5,7 @@ import jakarta.servlet.http.HttpSession;
 
 /**
  * One-time success messages ("You're logged in") shown as a small pop-up on the next page.
- * The text is kept in the session for exactly one page view, then removed (see ToastAdvice).
+ * The text is kept in the session until a page is shown, then removed (see ToastInterceptor).
  * A session is used instead of a redirect parameter because Spring Security decides where to
  * send the user after login (the page they wanted, or the dashboard).
  */

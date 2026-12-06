@@ -66,6 +66,17 @@ class OnboardingControllerTest {
     }
 
     @Test
+    void popUpSurvivesTheRedirectFromDashboardToOnboarding() throws Exception {
+        when(programService.hasCompletedOnboarding(7L)).thenReturn(false);
+        when(programService.currentAnswers(7L)).thenReturn(OnboardingForm.empty());
+        org.springframework.mock.web.MockHttpSession session = new org.springframework.mock.web.MockHttpSession();
+        session.setAttribute("repup.toast", "Your account is ready. Welcome to RepUp!");
+        mockMvc.perform(get("/app").session(session)).andExpect(redirectedUrl("/app/onboarding"));
+        mockMvc.perform(get("/app/onboarding").session(session))
+                .andExpect(content().string(containsString("Your account is ready. Welcome to RepUp!")));
+    }
+
+    @Test
     void newUserIsSentFromDashboardToOnboarding() throws Exception {
         when(programService.hasCompletedOnboarding(7L)).thenReturn(false);
         mockMvc.perform(get("/app")).andExpect(redirectedUrl("/app/onboarding"));
